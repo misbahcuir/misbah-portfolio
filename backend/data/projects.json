@@ -1,0 +1,10 @@
+[
+  {
+    "id": "1",
+    "title": "Sample Project",
+    "description": "Replace this with one of your real projects.",
+    "tags": ["Next.js", "TypeScript"],
+    "url": "https://example.com",
+    "repo": "https://github.com/your-username/sample"
+  }
+]

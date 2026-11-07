@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+:root {
+  --paper: #f5f1e8;
+  --ink: #1a1a22;
+  --muted: #6b675d;
+  --rule: #d9d3c4;
+  --accent: #8c2f39;
+  --accent-2: #1f5f5b;
+  /* Home page hero (overridden by the dashboard's Appearance settings) */
+  --hero-from: #1a1a22;
+  --hero-to: #241c2e;
+  --hero-angle: 160;
+  --hero-glow: #8c2f39;
+  --hero-outline: #f5f1e8;
+  --hero-icon-from: #8c2f39;
+  --hero-icon-to: #1f5f5b;
+  color-scheme: only light;
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-rule: var(--rule);
+  --color-accent: var(--accent);
+  --color-accent2: var(--accent-2);
+  --font-serif: var(--font-serif);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-jb-mono);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--paper);
+}
