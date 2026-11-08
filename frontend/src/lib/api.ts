@@ -1,4 +1,5 @@
-export const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+// Relative on purpose: requests go to this site, which forwards /api/* to the backend (see next.config.ts).
+export const API = "";
 
 export class ApiError extends Error {
   constructor(

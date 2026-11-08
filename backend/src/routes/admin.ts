@@ -260,7 +260,7 @@ router.post("/entries/:id/image", (req, res) => {
     const id = Number(req.params.id);
     if (uploadErr) {
       const tooBig = uploadErr instanceof multer.MulterError && uploadErr.code === "LIMIT_FILE_SIZE";
-      return res.status(400).json({ error: tooBig ? "Image must be 5 MB or smaller" : "Upload failed" });
+      return res.status(400).json({ error: tooBig ? "Image must be 4 MB or smaller" : "Upload failed" });
     }
     if (!Number.isInteger(id) || !req.file) return res.status(400).json({ error: "Choose an image to upload" });
     const kind = detectImage(req.file.buffer);
@@ -358,7 +358,7 @@ router.post("/hero-image", (req, res) => {
   heroUpload.single("image")(req, res, async (uploadErr) => {
     if (uploadErr) {
       const tooBig = uploadErr instanceof multer.MulterError && uploadErr.code === "LIMIT_FILE_SIZE";
-      return res.status(400).json({ error: tooBig ? "Image must be 5 MB or smaller" : "Upload failed" });
+      return res.status(400).json({ error: tooBig ? "Image must be 4 MB or smaller" : "Upload failed" });
     }
     if (!req.file) return res.status(400).json({ error: "Choose an image to upload" });
     const kind = detectImage(req.file.buffer);

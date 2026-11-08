@@ -197,7 +197,7 @@ export default function AppearanceManager() {
 
   async function uploadHeroImage(file: File) {
     if (!["image/png", "image/webp", "image/jpeg"].includes(file.type)) return setError("Use a PNG, WebP or JPEG image.");
-    if (file.size > 5 * 1024 * 1024) return setError("Image must be 5 MB or smaller.");
+    if (file.size > 4 * 1024 * 1024) return setError("Image must be 4 MB or smaller.");
     setImageBusy(true);
     setError("");
     setNotice("");

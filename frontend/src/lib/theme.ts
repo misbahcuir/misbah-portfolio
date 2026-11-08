@@ -51,8 +51,8 @@ export function mergeTheme(data: Partial<Theme> | null | undefined): Theme {
   };
 }
 
-// Public address that browsers use to reach the API (font files are loaded from here).
-export const PUBLIC_API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+// Browsers load uploaded font files from this site too (/api/fonts/... is forwarded to the backend).
+export const PUBLIC_API = "";
 
 // The CSS variable each role overrides (they feed Tailwind's font-serif / font-sans / font-mono).
 export const ROLE_VAR: Record<Role, string> = { heading: "--font-serif", body: "--font-inter", mono: "--font-jb-mono" };

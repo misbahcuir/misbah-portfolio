@@ -21,7 +21,7 @@ const LABELS: Record<Section, { title: string; org: string; place: string; perio
   publication: { title: "Paper title", org: "Venue / journal", place: "Authors", period: "Date", note: "Type (e.g. Conference paper)" },
 };
 
-const MAX_BYTES = 5 * 1024 * 1024;
+const MAX_BYTES = 4 * 1024 * 1024;
 const field =
   "w-full rounded-lg border border-rule bg-paper px-3 py-2 text-sm outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20";
 const label = "mb-1.5 block font-mono text-[11px] uppercase tracking-[0.15em] text-muted";
@@ -212,7 +212,7 @@ function EntryEditor({
   function pick(f: File | undefined) {
     if (!f) return;
     if (!["image/jpeg", "image/png", "image/webp"].includes(f.type)) return setError("Use a JPEG, PNG or WebP image.");
-    if (f.size > MAX_BYTES) return setError("Image must be 5 MB or smaller.");
+    if (f.size > MAX_BYTES) return setError("Image must be 4 MB or smaller.");
     setError("");
     setRemoveImage(false);
     setFile(f);
@@ -332,7 +332,7 @@ function EntryEditor({
                 Remove image
               </button>
             )}
-            <p className="text-xs text-muted">JPEG, PNG or WebP, up to 5 MB. Without an image the entry uses the plain design.</p>
+            <p className="text-xs text-muted">JPEG, PNG or WebP, up to 4 MB. Without an image the entry uses the plain design.</p>
           </div>
         </div>
       </div>

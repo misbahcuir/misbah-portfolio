@@ -8,7 +8,8 @@ const endpoint = process.env.AWS_ENDPOINT_URL_S3;
 
 const s3 = new S3Client({ forcePathStyle: true }); // path-style addressing is required by Neon
 
-export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+// Vercel rejects request bodies over about 4.5 MB, so keep uploads safely below that.
+export const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
 
 // Identify the real file type from its first bytes instead of trusting the client-supplied type.
 export function detectImage(buf: Buffer): { ext: string; type: string } | null {

@@ -3,7 +3,8 @@
 import { CheckCircle2, Loader2, Send } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
-const API = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+// Same-site path; the site forwards /api/* to the backend (see next.config.ts).
+const API = "";
 
 type Status = "idle" | "sending" | "sent" | "error";
 

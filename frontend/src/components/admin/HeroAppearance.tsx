@@ -163,7 +163,7 @@ export default function HeroAppearance({
               </div>
             </div>
             <p className="mt-3 text-xs text-muted">
-              PNG or WebP up to 5 MB. A cutout with a transparent background looks best. The image goes live straight away; no need to press Save.
+              PNG or WebP up to 4 MB. A cutout with a transparent background looks best. The image goes live straight away; no need to press Save.
             </p>
           </div>
         </div>
