@@ -277,3 +277,18 @@ body {
     animation: none;
   }
 }
+
+/* Dashboard: the editor slides in from the side (full screen on a phone). */
+@keyframes admin-sheet-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+.admin-sheet[open] {
+  animation: admin-sheet-in 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .admin-sheet[open] {
+    animation: none;
+  }
+}

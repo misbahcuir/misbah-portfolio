@@ -5,7 +5,7 @@ import { Download } from "lucide-react";
 import Image from "next/image";
 import { useRef } from "react";
 import WorldNetwork from "@/components/home/WorldNetwork";
-import { hero } from "@/content/home";
+import type { Hero } from "@/lib/content";
 
 const nameWord =
   "enter pointer-events-none whitespace-nowrap bg-gradient-to-b from-brand via-brand/70 to-brand/10 bg-clip-text font-bold leading-none tracking-[-0.05em] text-transparent";
@@ -14,7 +14,7 @@ const nameWord =
  * The hero as a stage: the name split behind the portrait, the world network behind both.
  * Scrolling away pulls the stage apart in depth: the name's two words part, the portrait sinks back, the map rises.
  */
-export default function HeroStage({ portrait, unoptimized }: { portrait: string; unoptimized: boolean }) {
+export default function HeroStage({ hero, fullName, cv }: { hero: Hero; fullName: string; cv: string }) {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
@@ -41,7 +41,7 @@ export default function HeroStage({ portrait, unoptimized }: { portrait: string;
       </div>
 
       <h1 id="hero-title" className="sr-only">
-        Misbah Uddin
+        {fullName}
       </h1>
       {/* One word, lower case, centred behind the portrait. */}
       <motion.div aria-hidden style={{ y: nameY, scale: nameScale }} className="pointer-events-none absolute inset-x-0 top-[34%] flex justify-center sm:top-[22%]">
@@ -54,11 +54,11 @@ export default function HeroStage({ portrait, unoptimized }: { portrait: string;
       >
         <div className="enter-settle relative size-full [--d:.1s]">
           <Image
-            src={portrait}
-            alt="Portrait of Misbah Uddin"
+            src={hero.image || "/profile-hero.png"}
+            alt={`Portrait of ${fullName}`}
             fill
             priority
-            unoptimized={unoptimized}
+            unoptimized={!!hero.image}
             sizes="(min-width: 640px) 70vh, 90vw"
             className="object-contain object-bottom"
           />
@@ -71,18 +71,20 @@ export default function HeroStage({ portrait, unoptimized }: { portrait: string;
       >
         <div className="enter max-w-[17rem] self-end rounded-2xl border border-line bg-snow/90 p-4 shadow-[0_10px_30px_-12px_rgb(15_27_29/0.25)] backdrop-blur-md [--d:.3s] max-sm:self-start sm:p-5">
           <p className="text-base font-medium leading-snug text-ink2 sm:text-lg">{hero.line}</p>
-          <a
-            href="/RESUME_MISBAH.pdf"
-            className="btn-step mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-5 text-[15px] font-medium text-white hover:bg-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-          >
-            <Download className="size-4" aria-hidden />
-            {hero.cv}
-          </a>
+          {cv && hero.cvLabel && (
+            <a
+              href={cv}
+              className="btn-step mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-brand px-5 text-[15px] font-medium text-white hover:bg-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            >
+              <Download className="size-4" aria-hidden />
+              {hero.cvLabel}
+            </a>
+          )}
         </div>
 
         <ol className="enter space-y-1.5 [--d:.45s] sm:space-y-2">
           {hero.roles.map((r, i) => (
-            <li key={r} className="flex items-baseline gap-3" style={{ paddingLeft: `${(i % 2) * 2.5}rem` }}>
+            <li key={i} className="flex items-baseline gap-3" style={{ paddingLeft: `${(i % 2) * 2.5}rem` }}>
               <span className="text-xs font-medium text-brand-deep tabular-nums">(0{i + 1})</span>
               <span className="rounded-full bg-snow/80 px-3 py-0.5 text-lg font-medium text-ink2 backdrop-blur-sm sm:text-2xl">{r}</span>
             </li>

@@ -3,6 +3,8 @@ import { Newsreader, Inter, JetBrains_Mono, Google_Sans } from "next/font/google
 import "./globals.css";
 import Navbar from "@/components/nav/Navbar";
 import Footer from "@/components/Footer";
+import { navItems } from "@/lib/content";
+import { getContent } from "@/lib/getContent";
 import { getTheme } from "@/lib/settings";
 import { themeCss, themeHref } from "@/lib/theme";
 
@@ -29,11 +31,10 @@ const googleSans = Google_Sans({
   weight: ["400", "500", "700"],
 });
 
-export const metadata: Metadata = {
-  title: "Misbah Uddin, International Relations researcher",
-  description:
-    "International Relations researcher at the University of Chittagong, working on global AI governance, AI policy and the geopolitics of artificial intelligence.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { site } = await getContent();
+  return { title: site.seoTitle || site.name, description: site.seoText || undefined };
+}
 
 // Light only: tells browsers not to apply their own dark theme or forced dark mode.
 export const viewport: Viewport = {
@@ -42,7 +43,8 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const theme = await getTheme();
+  const [theme, content] = await Promise.all([getTheme(), getContent()]);
+  const { pages, contact } = navItems(content);
   const fontsHref = themeHref(theme);
 
   return (
@@ -61,9 +63,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <style dangerouslySetInnerHTML={{ __html: themeCss(theme) }} />
       </head>
       <body className="min-h-full flex flex-col">
-        <Navbar />
+        <Navbar name={content.site.name} pages={pages} contact={contact} />
         <div className="flex-1">{children}</div>
-        <Footer />
+        <Footer site={content.site} nav={contact ? [...pages, contact] : pages} />
       </body>
     </html>
   );

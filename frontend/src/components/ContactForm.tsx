@@ -18,7 +18,7 @@ const PROBLEMS: Record<Problem, string> = {
   offline: "Couldn't reach the server. Please email me directly instead.",
 };
 
-export default function ContactForm() {
+export default function ContactForm({ title, text }: { title: string; text: string }) {
   const [status, setStatus] = useState<Status>("idle");
   const [problem, setProblem] = useState<Problem>("server");
 
@@ -52,10 +52,10 @@ export default function ContactForm() {
       <div role="status" className="rounded-2xl border border-brand/30 bg-brand-soft p-8">
         <CheckCircle2 className="size-8 text-brand" aria-hidden />
         <p className="mt-4 text-2xl font-medium text-ink2">
-          Message received
+          {title}
         </p>
         <p className="mt-2 text-text2">
-          Thank you. I&apos;ll get back to you soon.
+          {text}
         </p>
         <button
           type="button"

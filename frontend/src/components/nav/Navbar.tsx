@@ -4,15 +4,9 @@ import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import type { NavItem } from "@/lib/content";
 
-export const NAV = [
-  { href: "/education", label: "Academia" },
-  { href: "/experience", label: "Work" },
-  { href: "/publications", label: "Research" },
-  { href: "/leadership", label: "Leadership" },
-];
-
-export default function Navbar() {
+export default function Navbar({ name, pages, contact }: { name: string; pages: NavItem[]; contact: NavItem | null }) {
   const pathname = usePathname();
   // The menu is "open for" the page it was opened on, so navigating closes it automatically.
   const [openFor, setOpenFor] = useState<string | null>(null);
@@ -47,11 +41,11 @@ export default function Navbar() {
           href="/"
           className="text-lg font-bold tracking-tight text-ink2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
         >
-          Misbah Uddin
+          {name}
         </Link>
 
         <ul className="hidden items-center gap-1 lg:flex">
-          {NAV.map((item) => (
+          {pages.map((item) => (
             <li key={item.href}>
               <Link
                 href={item.href}
@@ -67,12 +61,14 @@ export default function Navbar() {
         </ul>
 
         <div className="flex items-center gap-3">
-          <Link
-            href="/contact"
-            className="hidden min-h-11 items-center rounded-full bg-brand px-5 text-[15px] font-medium text-white transition-colors hover:bg-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand active:translate-y-px sm:inline-flex"
-          >
-            Contact
-          </Link>
+          {contact && (
+            <Link
+              href={contact.href}
+              className="hidden min-h-11 items-center rounded-full bg-brand px-5 text-[15px] font-medium text-white transition-colors hover:bg-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand active:translate-y-px sm:inline-flex"
+            >
+              {contact.label}
+            </Link>
+          )}
           <button
             type="button"
             className="grid size-11 place-items-center rounded-full border border-line text-ink2 focus-visible:outline-2 focus-visible:outline-brand lg:hidden"
@@ -89,7 +85,7 @@ export default function Navbar() {
       {open && (
         <div id="mobile-menu" className="border-t border-line bg-snow lg:hidden">
           <ul className="mx-auto max-w-7xl px-5 py-3 sm:px-8">
-            {[...NAV, { href: "/contact", label: "Contact" }].map((item) => (
+            {[...pages, ...(contact ? [contact] : [])].map((item) => (
               <li key={item.href} className="border-b border-line last:border-0">
                 <Link
                   href={item.href}

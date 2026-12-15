@@ -4,28 +4,34 @@ import rateLimit from "express-rate-limit";
 import { z } from "zod";
 import { pool } from "../db.js";
 import multer from "multer";
-import { COOKIE, cookieOptions, requireAdmin, signSession } from "../auth.js";
+import { COOKIE, cookieOptions, requireAdmin, startSession } from "../auth.js";
 import { COLUMNS, SECTIONS, toEntry, type EntryRow } from "./entries.js";
-import { MAX_IMAGE_BYTES, deleteImage, detectImage, imageUrl, putImage } from "../storage.js";
+import { contentProblem, isDoc, uploadsIn } from "./content.js";
+import { MAX_IMAGE_BYTES, deleteImage, detectImage, detectPdf, imageUrl, putImage } from "../storage.js";
 import { DEFAULT_SETTINGS, detectFont, heroStyleSchema, settingsSchema } from "../settings.js";
 import { loadSettings } from "./settings.js";
 
 const router = Router();
 
-const loginLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 10,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: { error: "Too many attempts. Try again later." },
-});
+const attemptLimiter = () =>
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: "Too many attempts. Try again in 15 minutes." },
+  });
 
 // Compared against when the username doesn't exist, so timing doesn't reveal valid usernames.
 const DUMMY_HASH = bcrypt.hashSync("not-a-real-password", 12);
 
-const loginSchema = z.object({ username: z.string().trim().min(1).max(100), password: z.string().min(1).max(200) });
+const loginSchema = z.object({
+  username: z.string().trim().min(1).max(100),
+  password: z.string().min(1).max(200),
+  remember: z.boolean().default(false),
+});
 
-router.post("/login", loginLimiter, async (req, res) => {
+router.post("/login", attemptLimiter(), async (req, res) => {
   const parsed = loginSchema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: "Enter your username and password" });
   try {
@@ -35,7 +41,7 @@ router.post("/login", loginLimiter, async (req, res) => {
     const admin = rows[0];
     const ok = await bcrypt.compare(parsed.data.password, admin?.password_hash ?? DUMMY_HASH);
     if (!admin || !ok) return res.status(401).json({ error: "Incorrect username or password" });
-    res.cookie(COOKIE, signSession(admin), cookieOptions);
+    startSession(res, admin, parsed.data.remember);
     res.json({ ok: true, username: admin.username });
   } catch (err) {
     console.error(err);
@@ -44,7 +50,7 @@ router.post("/login", loginLimiter, async (req, res) => {
 });
 
 router.post("/logout", (_req, res) => {
-  res.clearCookie(COOKIE, { ...cookieOptions, maxAge: undefined });
+  res.clearCookie(COOKIE, cookieOptions);
   res.json({ ok: true });
 });
 
@@ -53,6 +59,48 @@ router.use(requireAdmin);
 
 router.get("/me", (_req, res) => {
   res.json({ username: res.locals.admin.username });
+});
+
+// Change the username, the password, or both. Always asks for the current password.
+const accountSchema = z.object({
+  currentPassword: z.string().min(1, "Enter your current password").max(200),
+  username: z
+    .string()
+    .trim()
+    .regex(/^[A-Za-z0-9._@-]{3,60}$/, "Username: 3 to 60 letters, numbers or . _ @ -")
+    .optional(),
+  newPassword: z
+    .string()
+    .min(12, "New password must be at least 12 characters")
+    // bcrypt only reads the first 72 bytes, so anything longer would be silently cut off.
+    .refine((v) => Buffer.byteLength(v) <= 72, "New password is too long")
+    .optional(),
+});
+
+router.put("/account", attemptLimiter(), async (req, res) => {
+  const parsed = accountSchema.safeParse(req.body);
+  if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0]?.message ?? "Invalid request" });
+  const { currentPassword, username, newPassword } = parsed.data;
+  if (!username && !newPassword) return res.status(400).json({ error: "Nothing to change" });
+  const { id, remember } = res.locals.admin as { id: number; remember: boolean };
+  try {
+    const { rows } = await pool.query("SELECT username, password_hash FROM admin_users WHERE id = $1", [id]);
+    // 400, not 401: the session itself is fine.
+    if (!rows[0] || !(await bcrypt.compare(currentPassword, rows[0].password_hash))) {
+      return res.status(400).json({ error: "Current password is incorrect" });
+    }
+    const hash = newPassword ? await bcrypt.hash(newPassword, 12) : rows[0].password_hash;
+    const { rows: saved } = await pool.query(
+      "UPDATE admin_users SET username = $1, password_hash = $2 WHERE id = $3 RETURNING id, username, password_hash",
+      [username ?? rows[0].username, hash, id],
+    );
+    startSession(res, saved[0], remember);
+    res.json({ ok: true, username: saved[0].username });
+  } catch (err) {
+    if ((err as { code?: string }).code === "23505") return res.status(409).json({ error: "That username is taken" });
+    console.error(err);
+    res.status(500).json({ error: "Could not save your sign-in details" });
+  }
 });
 
 router.get("/stats", async (_req, res) => {
@@ -292,6 +340,51 @@ router.delete("/entries/:id/image", async (req, res) => {
     console.error(err);
     res.status(500).json({ error: "Could not remove image" });
   }
+});
+
+// ---- Pages: every word, list, link and picture that isn't a CV entry ----
+
+router.put("/content/:key", async (req, res) => {
+  const { key } = req.params;
+  const data: unknown = req.body;
+  if (!isDoc(key)) return res.status(404).json({ error: "Page not found" });
+  if (!data || typeof data !== "object" || Array.isArray(data)) return res.status(400).json({ error: "Invalid request" });
+  const problem = contentProblem(data);
+  if (problem) return res.status(400).json({ error: problem });
+  try {
+    const { rows: old } = await pool.query("SELECT data FROM content WHERE key = $1", [key]);
+    await pool.query(
+      `INSERT INTO content (key, data) VALUES ($1, $2)
+       ON CONFLICT (key) DO UPDATE SET data = EXCLUDED.data, updated_at = now()`,
+      [key, data],
+    );
+    // Files this page used before and no longer does.
+    const kept = uploadsIn(data);
+    await Promise.all([...uploadsIn(old[0]?.data)].filter((k) => !kept.has(k)).map(deleteImage));
+    res.json({ ok: true });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: "Could not save the page" });
+  }
+});
+
+// A picture, or a PDF for the CV. Returns its address, which is then saved with the page.
+router.post("/uploads", (req, res) => {
+  upload.single("file")(req, res, async (uploadErr) => {
+    if (uploadErr) {
+      const tooBig = uploadErr instanceof multer.MulterError && uploadErr.code === "LIMIT_FILE_SIZE";
+      return res.status(400).json({ error: tooBig ? "The file must be 4 MB or smaller" : "Upload failed" });
+    }
+    if (!req.file) return res.status(400).json({ error: "Choose a file to upload" });
+    const kind = detectImage(req.file.buffer) ?? detectPdf(req.file.buffer);
+    if (!kind) return res.status(400).json({ error: "Only JPEG, PNG, WebP or PDF files are allowed" });
+    try {
+      res.status(201).json({ url: imageUrl(await putImage(req.file.buffer, kind, "content")) });
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ error: "Could not store the file" });
+    }
+  });
 });
 
 // ---- Appearance: colours, fonts and uploaded font files ----

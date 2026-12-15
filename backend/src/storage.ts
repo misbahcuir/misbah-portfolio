@@ -25,6 +25,14 @@ export function imageUrl(key: string | null): string | null {
   return key && endpoint ? `${endpoint.replace(/\/$/, "")}/${BUCKET}/${key}` : null;
 }
 
+// Files uploaded from the page editors live under content/.
+export const uploadPrefix = () => imageUrl("content/");
+
+// The CV: a PDF, recognised by its first bytes.
+export function detectPdf(buf: Buffer): { ext: string; type: string } | null {
+  return buf.subarray(0, 5).toString("latin1") === "%PDF-" ? { ext: "pdf", type: "application/pdf" } : null;
+}
+
 // Each upload gets a fresh key, so cached copies never go stale.
 export async function putImage(buf: Buffer, image: { ext: string; type: string }, prefix = "entries"): Promise<string> {
   const key = `${prefix}/${randomUUID()}.${image.ext}`;

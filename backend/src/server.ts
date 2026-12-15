@@ -5,6 +5,7 @@ import contact from "./routes/contact.js";
 import cookieParser from "cookie-parser";
 import admin from "./routes/admin.js";
 import entries from "./routes/entries.js";
+import content from "./routes/content.js";
 import settingsRoutes from "./routes/settings.js";
 import { pool } from "./db.js";
 
@@ -13,7 +14,9 @@ const port = Number(process.env.PORT ?? 4000);
 
 app.use(cors({ origin: process.env.CLIENT_ORIGIN ?? "http://localhost:3000", credentials: true }));
 app.use(cookieParser());
-app.use(express.json({ limit: "10kb" }));
+// Whole pages are saved at once; everything else is small. The first parser to read a body wins.
+app.use("/api/admin/content", express.json({ limit: "500kb" }));
+app.use(express.json({ limit: "20kb" }));
 
 app.get("/", (_req, res) => {
   res.json({
@@ -33,6 +36,7 @@ app.get("/api/health", async (_req, res) => {
 app.use("/api/projects", projects);
 app.use("/api/contact", contact);
 app.use("/api/entries", entries);
+app.use("/api/content", content);
 app.use("/api", settingsRoutes);
 app.use("/api/admin", admin);
 

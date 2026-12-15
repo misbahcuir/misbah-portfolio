@@ -23,7 +23,8 @@ export default function PageHeader({
   return (
     <header className="mb-14 border-b border-rule pb-10">
       <motion.p {...item(0.05)} className="font-mono text-xs uppercase tracking-[0.2em] text-muted">
-        <span className="text-accent">{index}</span> — {label}
+        {index && <span className="text-accent">{index} — </span>}
+        {label}
       </motion.p>
       <motion.h1
         {...item(0.15)}
