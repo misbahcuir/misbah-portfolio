@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Newsreader, Inter, JetBrains_Mono } from "next/font/google";
+import { Newsreader, Inter, JetBrains_Mono, Google_Sans } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/nav/Navbar";
 import Footer from "@/components/Footer";
@@ -22,16 +22,23 @@ const mono = JetBrains_Mono({
   subsets: ["latin"],
 });
 
+// The site's face: Google Sans.
+const googleSans = Google_Sans({
+  variable: "--font-google-sans",
+  subsets: ["latin"],
+  weight: ["400", "500", "700"],
+});
+
 export const metadata: Metadata = {
-  title: "Misbah Uddin — International Relations & Research",
+  title: "Misbah Uddin, International Relations researcher",
   description:
-    "Research Assistant and postgraduate student in International Relations at the University of Chittagong, working on AI governance, international political economy, critical minerals and environmental security.",
+    "International Relations researcher at the University of Chittagong, working on global AI governance, AI policy and the geopolitics of artificial intelligence.",
 };
 
 // Light only: tells browsers not to apply their own dark theme or forced dark mode.
 export const viewport: Viewport = {
   colorScheme: "only light",
-  themeColor: "#f5f1e8",
+  themeColor: "#ffffff",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
@@ -41,7 +48,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${serif.variable} ${sans.variable} ${mono.variable} h-full antialiased`}
+      className={`${serif.variable} ${sans.variable} ${mono.variable} ${googleSans.variable} h-full antialiased`}
     >
       <head>
         {fontsHref && (

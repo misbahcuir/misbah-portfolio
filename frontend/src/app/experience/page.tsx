@@ -4,14 +4,14 @@ import EntriesSection from "@/components/ui/EntriesSection";
 import Reveal from "@/components/ui/Reveal";
 import { skills } from "@/data/cv";
 
-export const metadata: Metadata = { title: "Experience — Misbah Uddin" };
+export const metadata: Metadata = { title: "Work — Misbah Uddin" };
 
 export default function ExperiencePage() {
   return (
     <main className="mx-auto max-w-6xl px-6 pb-24 pt-32 lg:px-10">
       <PageHeader
         index="02"
-        label="Experience"
+        label="Work"
         title="Research and fieldwork"
         intro="From literature reviews and field surveys to election observation, work that turns evidence into insight."
       />

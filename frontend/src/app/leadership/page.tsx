@@ -10,7 +10,7 @@ export default function LeadershipPage() {
     <main className="mx-auto max-w-6xl px-6 pb-24 pt-32 lg:px-10">
       <PageHeader
         index="03"
-        label="Leadership & Activities"
+        label="Leadership"
         title="Organizing, building, and communicating research"
         intro="Conferences, student research communities, and public-facing analysis of global politics."
       />

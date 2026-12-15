@@ -1,119 +1,81 @@
 "use client";
 
-import {
-  AnimatePresence,
-  motion,
-  useMotionValueEvent,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-} from "framer-motion";
 import { Menu, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { nav } from "@/data/cv";
+
+export const NAV = [
+  { href: "/education", label: "Academia" },
+  { href: "/experience", label: "Work" },
+  { href: "/publications", label: "Research" },
+  { href: "/leadership", label: "Leadership" },
+];
 
 export default function Navbar() {
   const pathname = usePathname();
-  const reduce = useReducedMotion();
   // The menu is "open for" the page it was opened on, so navigating closes it automatically.
   const [openFor, setOpenFor] = useState<string | null>(null);
   const open = openFor === pathname;
-  const [hidden, setHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
-  const { scrollY, scrollYProgress } = useScroll();
-  const progress = useSpring(scrollYProgress, { stiffness: 140, damping: 30, mass: 0.2 });
-
-  // Smart header: hide while scrolling down, reveal on scroll up.
-  useMotionValueEvent(scrollY, "change", (y) => {
-    const prev = scrollY.getPrevious() ?? 0;
-    setScrolled(y > 8);
-    setHidden(y > 140 && y > prev && !open);
-  });
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpenFor(null);
     window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener("keydown", onKey);
-    };
+    return () => window.removeEventListener("keydown", onKey);
   }, [open]);
-
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
 
   // The admin area has its own layout.
   if (pathname.startsWith("/admin")) return null;
 
+  const isActive = (href: string) => pathname.startsWith(href);
+
   return (
-    <>
-      <motion.header
-        initial={false}
-        animate={{ y: hidden ? "-100%" : 0 }}
-        transition={{ duration: reduce ? 0 : 0.35, ease: [0.22, 1, 0.36, 1] }}
-        className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${
-          scrolled || open
-            ? "border-b border-rule bg-paper/85 backdrop-blur-md"
-            : "border-b border-transparent bg-transparent"
-        }`}
-      >
-        <nav
-          aria-label="Main"
-          className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6 lg:px-10"
+    <header
+      className={`sticky top-0 z-50 bg-snow transition-shadow duration-200 ${scrolled || open ? "shadow-[0_1px_0_var(--site-line)]" : ""}`}
+    >
+      <nav aria-label="Main" className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-6 px-5 sm:px-8">
+        <Link
+          href="/"
+          className="text-lg font-bold tracking-tight text-ink2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
         >
+          Misbah Uddin
+        </Link>
+
+        <ul className="hidden items-center gap-1 lg:flex">
+          {NAV.map((item) => (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                aria-current={isActive(item.href) ? "page" : undefined}
+                className={`rounded-full px-4 py-2 text-[15px] transition-colors focus-visible:outline-2 focus-visible:outline-brand ${
+                  isActive(item.href) ? "bg-brand-soft text-brand-deep" : "text-text2 hover:text-brand"
+                }`}
+              >
+                {item.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+
+        <div className="flex items-center gap-3">
           <Link
-            href="/"
-            className="group flex items-center gap-3 font-serif text-lg tracking-tight"
-            aria-label="Misbah Uddin, home"
+            href="/contact"
+            className="hidden min-h-11 items-center rounded-full bg-brand px-5 text-[15px] font-medium text-white transition-colors hover:bg-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand active:translate-y-px sm:inline-flex"
           >
-            <span className="grid size-8 place-items-center rounded-full border border-ink/40 font-mono text-[11px] transition group-hover:border-accent group-hover:text-accent">
-              MU
-            </span>
-            <span className="hidden sm:inline">Misbah Uddin</span>
+            Contact
           </Link>
-
-          {/* Desktop */}
-          <ul className="hidden items-center gap-1 md:flex">
-            {nav.map((item) => {
-              const active = isActive(item.href);
-              const cta = item.href === "/contact";
-              return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    className={`relative block rounded-full px-4 py-2 text-sm transition-colors ${
-                      cta
-                        ? "ml-2 border border-ink/30 hover:border-accent hover:text-accent"
-                        : active
-                          ? "text-ink"
-                          : "text-muted hover:text-ink"
-                    }`}
-                  >
-                    {active && !cta && (
-                      <motion.span
-                        layoutId="nav-active"
-                        className="absolute inset-0 -z-10 rounded-full bg-ink/[0.06]"
-                        transition={{ type: "spring", stiffness: 400, damping: 34 }}
-                      />
-                    )}
-                    {active && cta && <span className="absolute inset-0 -z-10 rounded-full bg-ink/[0.06]" />}
-                    {item.label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-
-          {/* Mobile toggle */}
           <button
             type="button"
-            className="grid size-10 place-items-center rounded-full border border-ink/20 md:hidden"
+            className="grid size-11 place-items-center rounded-full border border-line text-ink2 focus-visible:outline-2 focus-visible:outline-brand lg:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? "Close menu" : "Open menu"}
@@ -121,55 +83,26 @@ export default function Navbar() {
           >
             {open ? <X className="size-5" /> : <Menu className="size-5" />}
           </button>
-        </nav>
+        </div>
+      </nav>
 
-        {/* Reading progress */}
-        <motion.div
-          aria-hidden
-          style={{ scaleX: progress }}
-          className="h-[2px] origin-left bg-accent"
-        />
-      </motion.header>
-
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            id="mobile-menu"
-            initial={reduce ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-40 bg-paper pt-24 md:hidden"
-          >
-            <ul className="mx-auto flex max-w-6xl flex-col px-6">
-              {nav.map((item, i) => {
-                const active = isActive(item.href);
-                return (
-                  <motion.li
-                    key={item.href}
-                    initial={reduce ? false : { opacity: 0, x: -16 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.05 + i * 0.05, duration: 0.4, ease: "easeOut" }}
-                    className="border-b border-rule"
-                  >
-                    <Link
-                      href={item.href}
-                      aria-current={active ? "page" : undefined}
-                      onClick={() => setOpenFor(null)}
-                      className={`flex items-baseline justify-between py-5 font-serif text-3xl ${
-                        active ? "text-accent" : "text-ink"
-                      }`}
-                    >
-                      {item.label}
-                      <span className="font-mono text-xs text-muted">0{i + 1}</span>
-                    </Link>
-                  </motion.li>
-                );
-              })}
-            </ul>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+      {open && (
+        <div id="mobile-menu" className="border-t border-line bg-snow lg:hidden">
+          <ul className="mx-auto max-w-7xl px-5 py-3 sm:px-8">
+            {[...NAV, { href: "/contact", label: "Contact" }].map((item) => (
+              <li key={item.href} className="border-b border-line last:border-0">
+                <Link
+                  href={item.href}
+                  onClick={() => setOpenFor(null)}
+                  className={`flex min-h-14 items-center text-xl ${isActive(item.href) ? "text-brand" : "text-ink2"}`}
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </header>
   );
 }

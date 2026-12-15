@@ -4,14 +4,14 @@ import EntriesSection from "@/components/ui/EntriesSection";
 import Reveal from "@/components/ui/Reveal";
 import { researchInterests } from "@/data/cv";
 
-export const metadata: Metadata = { title: "Education — Misbah Uddin" };
+export const metadata: Metadata = { title: "Academia — Misbah Uddin" };
 
 export default function EducationPage() {
   return (
     <main className="mx-auto max-w-6xl px-6 pb-24 pt-32 lg:px-10">
       <PageHeader
         index="01"
-        label="Education"
+        label="Academia"
         title="Academic training in International Relations"
         intro="Postgraduate and undergraduate study at the University of Chittagong, with a methods-heavy grounding in qualitative and quantitative research."
       />
