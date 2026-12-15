@@ -1,0 +1,40 @@
+import { Tilt3D } from "@/components/home/Scroll3D";
+import type { Entry } from "@/data/cv";
+import { Bullets, Chips, Empty, More, Photo } from "./parts";
+
+/** Degrees as sheets: on a large screen each one slides over the one before it and leaves its edge showing. */
+export default function Degrees({ entries }: { entries: Entry[] }) {
+  if (!entries.length) return <Empty />;
+  return (
+    <ol className="space-y-6 lg:space-y-10">
+      {entries.map((e, i) => {
+        const strong = i % 2 === 0;
+        return (
+          <li key={e.id ?? i} className="lg:sticky" style={{ top: `calc(6rem + ${Math.min(i, 5) * 1.25}rem)` }}>
+            <Tilt3D>
+              <article
+                className={`grid gap-8 rounded-3xl p-7 shadow-[0_-12px_40px_-18px_rgb(15_27_29/0.3)] sm:p-10 lg:min-h-[19rem] lg:grid-cols-12 lg:p-14 ${
+                  strong ? "bg-brand-deep text-white" : "border border-line bg-snow text-ink2"
+                }`}
+              >
+                <div className="lg:col-span-5">
+                  <h2 className="text-balance text-3xl font-bold leading-[1.08] tracking-[-0.025em] sm:text-5xl">{e.title}</h2>
+                  <p className={`mt-5 text-lg font-medium ${strong ? "" : "text-brand-deep"}`}>{e.period}</p>
+                </div>
+                <div className="lg:col-span-7">
+                  {e.image_url && <Photo src={e.image_url} alt={`${e.title}, ${e.org}`} className="mb-7 aspect-[16/9] w-full rounded-2xl" />}
+                  <p className="text-xl font-medium">{e.org}</p>
+                  {e.place && <p className={`mt-1 ${strong ? "text-white/80" : "text-text2"}`}>{e.place}</p>}
+                  {e.note && <p className={`mt-1 ${strong ? "text-white/80" : "text-text2"}`}>{e.note}</p>}
+                  <Chips items={e.tags} dark={strong} />
+                  <Bullets items={e.bullets} dark={strong} />
+                  <More href={e.link} dark={strong} />
+                </div>
+              </article>
+            </Tilt3D>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}

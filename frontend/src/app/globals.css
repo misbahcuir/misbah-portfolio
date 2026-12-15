@@ -1,21 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #f5f1e8;
-  --ink: #1a1a22;
-  --muted: #6b675d;
-  --rule: #d9d3c4;
-  --accent: #8c2f39;
-  --accent-2: #1f5f5b;
-  /* Home page hero (overridden by the dashboard's Appearance settings) */
-  --hero-from: #1a1a22;
-  --hero-to: #241c2e;
-  --hero-angle: 160;
-  --hero-glow: #8c2f39;
-  --hero-outline: #f5f1e8;
-  --hero-icon-from: #8c2f39;
-  --hero-icon-to: #1f5f5b;
-  /* New design: white page, one teal for actions and key titles, greys for text */
+  /* White page, one teal for actions and key titles, greys for text */
   --site-white: #ffffff;
   --site-ink: #0f1b1d;
   --site-text: #3b4a4d;
@@ -38,16 +24,6 @@
   --color-brand: var(--brand);
   --color-brand-deep: var(--brand-deep);
   --color-brand-soft: var(--brand-soft);
-  --font-site: var(--font-google-sans);
-  --color-paper: var(--paper);
-  --color-ink: var(--ink);
-  --color-muted: var(--muted);
-  --color-rule: var(--rule);
-  --color-accent: var(--accent);
-  --color-accent2: var(--accent-2);
-  --font-serif: var(--font-serif);
-  --font-sans: var(--font-inter);
-  --font-mono: var(--font-jb-mono);
 }
 
 html {
@@ -62,7 +38,14 @@ body {
 body {
   background: var(--site-white);
   color: var(--site-ink);
-  font-family: var(--font-google-sans), system-ui, sans-serif;
+  font-family: var(--font-text, var(--font-google-sans), system-ui, sans-serif);
+}
+
+h1,
+h2,
+h3,
+.title-face {
+  font-family: var(--font-titles, inherit);
 }
 
 ::selection {
@@ -290,5 +273,26 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .admin-sheet[open] {
     animation: none;
+  }
+}
+
+/* Research: a paper as a bound stack of sheets, turned in space until its row is pointed at. */
+.manuscript {
+  perspective: 1300px;
+  filter: drop-shadow(0 30px 30px rgb(15 27 29 / 0.22));
+}
+.manuscript__body {
+  transform-style: preserve-3d;
+  transform: rotateX(10deg) rotateY(-30deg) rotateZ(2deg);
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .manuscript-row:hover .manuscript__body {
+    transform: rotateX(3deg) rotateY(-10deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .manuscript__body {
+    transition: none;
   }
 }

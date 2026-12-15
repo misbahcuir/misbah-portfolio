@@ -18,13 +18,13 @@ function Photo({ src, alt, className }: { src: string; alt: string; className: s
 }
 
 /** The frame every section shares: set like a numbered chapter, a big outlined number drifting behind the name. */
-function Chapter({ n, block, children }: { n: number; block: Block; children: ReactNode }) {
+export function Chapter({ n, wash = n % 2 === 0, block, children }: { n: number; wash?: boolean; block: Block; children: ReactNode }) {
   const number = String(n).padStart(2, "0");
   const more = "linkLabel" in block && block.type !== "text" && block.link && block.linkLabel ? block : null;
   return (
     <section
       id={block.id}
-      className={`relative isolate scroll-mt-20 overflow-hidden py-20 sm:py-28 ${n % 2 ? "bg-snow" : "bg-wash"}`}
+      className={`relative isolate scroll-mt-20 overflow-hidden py-20 sm:py-28 ${wash ? "bg-wash" : "bg-snow"}`}
       aria-labelledby={`${block.id}-label`}
     >
       <div className={container}>
@@ -340,7 +340,8 @@ function Contact({ b, content }: { b: BlockOf<"contact">; content: Content }) {
   );
 }
 
-function inner(b: Exclude<Block, { type: "contact" }>) {
+/** What a section shows inside its frame. */
+export function inner(b: Exclude<Block, { type: "contact" }>) {
   switch (b.type) {
     case "about":
       return <About b={b} />;

@@ -1,66 +1,60 @@
-import { ExternalLink, Mail, MapPin } from "lucide-react";
+import { ArrowUpRight, Mail, MapPin } from "lucide-react";
 import ContactForm from "@/components/ContactForm";
+import { container, ExtraSections } from "@/components/pages/parts";
+import PageHero from "@/components/pages/PageHero";
 import SmartLink from "@/components/SmartLink";
-import PageBlocks from "@/components/ui/PageBlocks";
-import PageHeader from "@/components/ui/PageHeader";
-import { navItems } from "@/lib/content";
+import { Plane } from "@/components/three/scenes";
 import { getContent, pageMetadata } from "@/lib/getContent";
 
 export const generateMetadata = () => pageMetadata("contact");
 
+const row =
+  "flex min-h-14 items-center gap-4 break-all py-3 text-lg font-medium text-ink2 hover:text-brand-deep focus-visible:outline-2 focus-visible:outline-brand";
+
 export default async function ContactPage() {
-  const content = await getContent();
-  const { site, contact } = content;
+  const { site, contact } = await getContent();
+  const links = site.links.filter((l) => l.link);
   return (
-    <main className="mx-auto max-w-4xl px-6 pb-24 pt-32 lg:px-10">
-      <PageHeader
-        index={String(navItems(content).pages.length + 1).padStart(2, "0")}
-        label={contact.label}
-        title={contact.title}
-        intro={contact.intro}
-      />
-      <div className="grid gap-12 md:grid-cols-[0.8fr_1.2fr]">
-        <div className="space-y-6 text-sm">
-          {site.emails.length > 0 && (
-            <div className="flex gap-3">
-              <Mail className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
-              <ul className="space-y-1">
-                {site.emails.map((e) => (
-                  <li key={e}>
-                    <a href={`mailto:${e}`} className="break-all transition hover:text-accent">
-                      {e}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-          {site.links.some((l) => l.link) && (
-            <div className="flex gap-3">
-              <ExternalLink className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
-              <ul className="space-y-1">
-                {site.links
-                  .filter((l) => l.link)
-                  .map((l, i) => (
-                    <li key={i}>
-                      <SmartLink href={l.link} className="transition hover:text-accent">
-                        {l.label}
-                      </SmartLink>
-                    </li>
-                  ))}
-              </ul>
-            </div>
-          )}
+    <main>
+      <PageHero title={contact.title} intro={contact.intro} scene={<Plane />}>
+        <a
+          href="#write"
+          className="enter btn-step mt-8 inline-flex min-h-12 items-center rounded-full bg-brand px-6 font-medium text-white [--d:.3s] hover:bg-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+        >
+          Write a message
+        </a>
+      </PageHero>
+      <section id="write" className={`${container} grid scroll-mt-20 gap-12 py-20 sm:py-28 lg:grid-cols-12 lg:gap-14`}>
+        <h2 className="sr-only">Write a message</h2>
+        <ul className="divide-y divide-line self-start border-y border-line lg:col-span-5">
+          {site.emails.map((e) => (
+            <li key={e}>
+              <a href={`mailto:${e}`} className={row}>
+                <Mail className="size-5 shrink-0 text-brand" aria-hidden />
+                {e}
+              </a>
+            </li>
+          ))}
+          {links.map((l, i) => (
+            <li key={i}>
+              <SmartLink href={l.link} className={row}>
+                <ArrowUpRight className="size-5 shrink-0 text-brand" aria-hidden />
+                {l.label}
+              </SmartLink>
+            </li>
+          ))}
           {site.location && (
-            <div className="flex gap-3 text-muted">
-              <MapPin className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden />
+            <li className="flex min-h-14 items-center gap-4 py-3 text-lg text-text2">
+              <MapPin className="size-5 shrink-0 text-brand" aria-hidden />
               {site.location}
-            </div>
+            </li>
           )}
+        </ul>
+        <div className="rounded-3xl border border-line bg-wash p-6 sm:p-10 lg:col-span-7">
+          <ContactForm title={contact.formTitle} text={contact.formText} />
         </div>
-        <ContactForm title={contact.formTitle} text={contact.formText} />
-      </div>
-      <PageBlocks blocks={contact.sections} />
+      </section>
+      <ExtraSections blocks={contact.sections} />
     </main>
   );
 }

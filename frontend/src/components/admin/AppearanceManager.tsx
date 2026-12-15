@@ -7,6 +7,7 @@ import { GOOGLE_FONTS } from "@/lib/fonts";
 import {
   DEFAULT_THEME,
   ROLE_VAR,
+  colorVars,
   fontFaceCss,
   fontStack,
   mergeTheme,
@@ -20,9 +21,9 @@ import { Button, ErrorNote, Loading, btnSecondary, errorText, field, iconBtn, la
 
 type UploadedFont = { id: number; name: string; format: string; size: number };
 
-// Only the settings the website still uses. The rest of the saved theme is kept as it is.
+// The settings the website uses. The rest of the saved theme is kept as it is.
 const COLOR_FIELDS: { key: keyof Colors; label: string }[] = [
-  { key: "accent", label: "Highlight" },
+  { key: "accent", label: "Main colour" },
   { key: "ink", label: "Text" },
   { key: "muted", label: "Quiet text" },
   { key: "rule", label: "Lines" },
@@ -30,12 +31,12 @@ const COLOR_FIELDS: { key: keyof Colors; label: string }[] = [
 
 const ROLES: { role: Role; label: string }[] = [
   { role: "heading", label: "Titles" },
-  { role: "mono", label: "Small labels" },
+  { role: "body", label: "Text" },
 ];
 
 const PRESETS: { name: string; colors: Colors }[] = [
-  { name: "Teal, like the home page", colors: { paper: "#ffffff", ink: "#0f1b1d", muted: "#5a6b6e", rule: "#e2e9ea", accent: "#0e7c7b", accent2: "#0a5f5e" } },
-  { name: "Oxblood", colors: DEFAULT_THEME.colors },
+  { name: "Teal", colors: DEFAULT_THEME.colors },
+  { name: "Oxblood", colors: { paper: "#ffffff", ink: "#1a1a22", muted: "#625f66", rule: "#e8e3e4", accent: "#8c2f39", accent2: "#1f5f5b" } },
   { name: "Forest", colors: { paper: "#ffffff", ink: "#1c2420", muted: "#5f6a63", rule: "#dde3da", accent: "#3f6b4f", accent2: "#8a5a2b" } },
   { name: "Blue", colors: { paper: "#ffffff", ink: "#14202b", muted: "#566572", rule: "#dbe3ea", accent: "#1f5f8b", accent2: "#b5532a" } },
 ];
@@ -217,8 +218,16 @@ export default function AppearanceManager() {
 
   const hardToRead = COLOR_FIELDS.filter(({ key }) => key !== "rule" && contrast(theme.colors[key], "#ffffff") < 4.5);
 
-  const preview: Record<string, string> = {};
-  for (const [k, v] of Object.entries(theme.colors)) preview[`--${k === "accent2" ? "accent-2" : k}`] = v;
+  const preview: Record<string, string> = {
+    "--brand": theme.colors.accent,
+    "--brand-deep": DEFAULT_THEME.colors.accent2,
+    "--brand-soft": "#e5f2f2",
+    "--site-ink": theme.colors.ink,
+    "--site-text": "#3b4a4d",
+    "--site-muted": theme.colors.muted,
+    "--site-line": theme.colors.rule,
+    ...colorVars(theme.colors),
+  };
   for (const { role } of ROLES) {
     const stack = fontStack(theme.fonts[role], role);
     if (stack) preview[ROLE_VAR[role]] = stack;
@@ -231,7 +240,7 @@ export default function AppearanceManager() {
       <section className={`${panel} p-5 sm:p-7`}>
         <h2 className="text-lg font-bold">Colours and fonts</h2>
         <p className="mt-1 text-[15px] text-text2">
-          For the Academia, Work, Research, Leadership and Contact pages. The home page keeps its own teal design.
+          For the whole website and this dashboard.
         </p>
 
         <div className="mt-5 flex flex-wrap gap-2">
@@ -284,7 +293,7 @@ export default function AppearanceManager() {
               </label>
               <div className="relative">
                 <select id={`f-${role}`} value={choiceValue(theme.fonts[role])} onChange={(e) => setFont(role, e.target.value)} className={`${field} appearance-none pr-12`}>
-                  <option value="default">Original</option>
+                  <option value="default">Google Sans, the original</option>
                   {fonts.length > 0 && (
                     <optgroup label="Your fonts">
                       {fonts.map((f) => (
@@ -316,11 +325,12 @@ export default function AppearanceManager() {
         )}
 
         <h3 className="mt-8 text-sm font-medium">Preview</h3>
-        <div style={preview as CSSProperties} className="mt-1.5 rounded-xl border border-rule bg-white p-5 text-ink sm:p-6">
-          <p className="font-mono text-xs uppercase tracking-[0.15em] text-accent">June 2026 – Present</p>
-          <p className="mt-2 font-serif text-2xl leading-snug sm:text-3xl">Research Assistant</p>
-          <p className="mt-1">University of Chittagong</p>
-          <p className="text-sm text-muted">Department of International Relations</p>
+        <div style={preview as CSSProperties} className="mt-1.5 rounded-xl border border-line bg-white p-5 text-ink2 [font-family:var(--font-text,var(--font-google-sans),sans-serif)] sm:p-6">
+          <p className="font-medium text-brand-deep">June 2026 – Present</p>
+          <p className="title-face mt-1 text-2xl font-bold leading-snug sm:text-3xl">Research Assistant</p>
+          <p className="mt-1 text-text2">University of Chittagong</p>
+          <p className="text-sm text-muted2">Department of International Relations</p>
+          <span className="mt-4 inline-flex min-h-11 items-center rounded-full bg-brand px-5 text-[15px] font-medium text-white">Button</span>
         </div>
 
         {/* Stays in reach while you scroll, above the phone's tab bar. */}

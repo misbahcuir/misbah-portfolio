@@ -8,7 +8,7 @@ import WorldNetwork from "@/components/home/WorldNetwork";
 import type { Hero } from "@/lib/content";
 
 const nameWord =
-  "enter pointer-events-none whitespace-nowrap bg-gradient-to-b from-brand via-brand/70 to-brand/10 bg-clip-text font-bold leading-none tracking-[-0.05em] text-transparent";
+  "title-face enter pointer-events-none whitespace-nowrap bg-gradient-to-b from-brand via-brand/70 to-brand/10 bg-clip-text font-bold leading-none tracking-[-0.05em] text-transparent";
 
 /**
  * The hero as a stage: the name split behind the portrait, the world network behind both.

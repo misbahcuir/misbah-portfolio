@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Newsreader, Inter, JetBrains_Mono, Google_Sans } from "next/font/google";
+import { Google_Sans } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/nav/Navbar";
 import Footer from "@/components/Footer";
@@ -7,22 +7,6 @@ import { navItems } from "@/lib/content";
 import { getContent } from "@/lib/getContent";
 import { getTheme } from "@/lib/settings";
 import { themeCss, themeHref } from "@/lib/theme";
-
-const serif = Newsreader({
-  variable: "--font-serif",
-  subsets: ["latin"],
-  style: ["normal", "italic"],
-});
-
-const sans = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-});
-
-const mono = JetBrains_Mono({
-  variable: "--font-jb-mono",
-  subsets: ["latin"],
-});
 
 // The site's face: Google Sans.
 const googleSans = Google_Sans({
@@ -50,7 +34,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${serif.variable} ${sans.variable} ${mono.variable} ${googleSans.variable} h-full antialiased`}
+      className={`${googleSans.variable} h-full antialiased`}
     >
       <head>
         {fontsHref && (
