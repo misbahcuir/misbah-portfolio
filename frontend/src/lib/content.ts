@@ -128,7 +128,7 @@ export const BLOCKS: Record<BlockType, { name: string; about: string; homeOnly?:
       label,
       { key: "body", label: "Paragraphs", kind: "list", long: true, add: "Add paragraph" },
       facts,
-      { ...image, label: "Your portrait", hint: "A cut-out with a transparent background looks best. Without one, your original portrait shows." },
+      { ...image, label: "Your portrait", hint: "It fills the frame. Without one, your current portrait shows." },
     ],
   },
   feature: {

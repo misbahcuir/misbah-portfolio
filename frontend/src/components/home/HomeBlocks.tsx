@@ -66,12 +66,12 @@ function About({ b, cv, profile }: { b: BlockOf<"about"> } & Extras) {
       <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">
         <div className="relative aspect-square overflow-hidden rounded-3xl border-[6px] border-brand bg-snow lg:col-span-5 lg:aspect-auto lg:min-h-[32rem]">
           <Image
-            src={b.image || "/profile-hero.png"}
+            src={b.image || "/portrait.jpg"}
             alt="Portrait"
             fill
             unoptimized={!!b.image}
             sizes="(min-width: 1024px) 40vw, 100vw"
-            className={b.image ? "object-cover" : "object-contain object-bottom pt-8"}
+            className="object-cover"
           />
         </div>
         <div className="lg:col-span-7 lg:self-center">
