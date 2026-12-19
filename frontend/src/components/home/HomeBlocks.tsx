@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, Download, FileText, Mail } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Download, FileText } from "lucide-react";
 import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
 import { Tilt3D } from "@/components/home/Scroll3D";
@@ -371,45 +371,6 @@ function Text({ b }: { b: BlockOf<"text"> }) {
   );
 }
 
-function Contact({ b, wash, content }: { b: BlockOf<"contact">; wash: boolean; content: Content }) {
-  return (
-    <section id={b.id} className={`${wash ? "bg-wash" : "bg-snow"}`} aria-labelledby={`${b.id}-title`}>
-      <div className={`${container} grid items-end gap-10 py-16 sm:py-24 lg:grid-cols-12 lg:py-28`}>
-        <div className="lg:col-span-7">
-          <h2 id={`${b.id}-title`} className="text-balance break-words text-[clamp(3rem,8vw,7rem)] font-bold leading-none tracking-[-0.045em] text-ink2">
-            {b.label}
-          </h2>
-          <Rich text={b.line} className="mt-6 max-w-md text-xl leading-snug text-text2" />
-        </div>
-        <div className="lg:col-span-5">
-          <ul>
-            {content.site.emails.map((e) => (
-              <li key={e}>
-                <a
-                  href={`mailto:${e}`}
-                  className="inline-flex min-h-11 items-center gap-3 break-all text-lg text-ink2 hover:text-brand-deep hover:underline focus-visible:outline-2 focus-visible:outline-brand"
-                >
-                  <Mail className="size-5 shrink-0 text-brand" aria-hidden />
-                  {e}
-                </a>
-              </li>
-            ))}
-          </ul>
-          {b.linkLabel && (
-            <SmartLink
-              href="/contact"
-              className="btn-step mt-5 inline-flex min-h-12 items-center gap-2 rounded-full bg-brand px-6 font-medium text-white hover:bg-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-            >
-              {b.linkLabel}
-              <ArrowRight className="arrow-nudge size-4" aria-hidden />
-            </SmartLink>
-          )}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 /** What a section shows inside its frame. */
 export function inner(b: Exclude<Block, { type: "contact" }>, extras: Extras = {}) {
   switch (b.type) {
@@ -449,13 +410,10 @@ export default function HomeBlocks({ content }: { content: Content }) {
   const profile = first && { text: `${site.connectLabel} ${first.label}`.trim(), link: first.link };
   return content.home.sections
     .filter((b) => !b.hidden)
-    .map((b, i) =>
-      b.type === "contact" ? (
-        <Contact key={b.id} b={b} wash={i % 2 === 1} content={content} />
-      ) : (
-        <Chapter key={b.id} wash={i % 2 === 1} block={b}>
-          {inner(b, { cv: { file: site.file, label: site.cvButton }, profile })}
-        </Chapter>
-      ),
-    );
+    .filter((b) => b.type !== "contact") // the footer shows it, on every page
+    .map((b, i) => (
+      <Chapter key={b.id} wash={i % 2 === 1} block={b}>
+        {inner(b, { cv: { file: site.file, label: site.cvButton }, profile })}
+      </Chapter>
+    ));
 }

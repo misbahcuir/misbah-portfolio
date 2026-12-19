@@ -195,7 +195,7 @@ export const BLOCKS: Record<BlockType, { name: string; about: string; homeOnly?:
   },
   contact: {
     name: "Contact",
-    about: "Large words, your emails and a button to the contact page",
+    about: "The large words, sentence and button at the bottom of every page, beside your contact details",
     homeOnly: true,
     fields: [
       { ...label, label: "Large words" },
@@ -210,12 +210,10 @@ export const BLOCKS: Record<BlockType, { name: string; about: string; homeOnly?:
 export type Site = {
   name: string;
   emails: string[];
-  avatar: string;
   location: string;
   phone: string;
   links: Link[];
   file: string;
-  cvLabel: string;
   seoTitle: string;
   seoText: string;
 } & Words;
@@ -227,7 +225,6 @@ export type Words = {
   scrollLabel: string;
   cvButton: string;
   connectLabel: string;
-  reachLabel: string;
   moreLabel: string;
   paperLabel: string;
   certificateLabel: string;
@@ -310,9 +307,8 @@ export const WORD_FIELDS: Field[] = [
   word("homeLabel", "Home in the menu", 30),
   word("menuLabel", "Menu button on phones", 20),
   word("scrollLabel", "Words at the bottom of every first screen", 40),
-  word("cvButton", "CV button in About me"),
-  word("connectLabel", "Profile button in About me, before the profile's name"),
-  word("reachLabel", "Button under your name in the footer. It opens your first profile"),
+  word("cvButton", "CV button"),
+  word("connectLabel", "Profile button, before the profile's name"),
   word("moreLabel", "Link on a degree, position or role"),
   word("paperLabel", "Link on a paper"),
   word("certificateLabel", "Link on an activity"),
@@ -325,7 +321,6 @@ export const WORD_FIELDS: Field[] = [
 
 export const SITE_FIELDS: Field[] = [
   { key: "name", label: "Your name", kind: "text", required: true, max: 60 },
-  { ...image, key: "avatar", label: "Your picture above your name in the footer" },
   { key: "emails", label: "Email addresses", kind: "list", add: "Add email" },
   { key: "location", label: "Location", kind: "text", max: 120 },
   { key: "phone", label: "Phone number", kind: "text", max: 30 },
@@ -337,7 +332,6 @@ export const SITE_FIELDS: Field[] = [
     fields: [{ key: "label", label: "Name", kind: "text", required: true, max: 40 }, link],
   },
   { key: "file", label: "Your CV", kind: "file" },
-  { key: "cvLabel", label: "CV link text in the footer", kind: "text", max: 40 },
   { key: "seoTitle", label: "Title in Google results", kind: "text", max: 70 },
   { key: "seoText", label: "Description in Google results", kind: "long", plain: true },
   ...WORD_FIELDS,
@@ -365,12 +359,10 @@ export const DEFAULT_CONTENT: Content = {
   site: {
     name: "Misbah Uddin",
     emails: contact.emails,
-    avatar: "/avatar.jpg",
     location: contact.location,
     phone: contact.phone,
     links: contact.links,
     file: "/RESUME_MISBAH.pdf",
-    cvLabel: "CV",
     seoTitle: "Misbah Uddin, International Relations researcher",
     seoText:
       "International Relations researcher at the University of Chittagong, working on global AI governance, AI policy and the geopolitics of artificial intelligence.",
@@ -380,7 +372,6 @@ export const DEFAULT_CONTENT: Content = {
     scrollLabel: "Scroll to continue",
     cvButton: "Download CV",
     connectLabel: "Connect on",
-    reachLabel: "Connect with me",
     moreLabel: "Learn more",
     paperLabel: "Read the paper",
     certificateLabel: "See the certificate",

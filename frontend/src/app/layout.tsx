@@ -3,7 +3,7 @@ import { Google_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/nav/Navbar";
 import Footer from "@/components/Footer";
-import { navItems } from "@/lib/content";
+import { navItems, type BlockOf } from "@/lib/content";
 import { getContent } from "@/lib/getContent";
 import { getTheme } from "@/lib/settings";
 import { themeCss, themeHref } from "@/lib/theme";
@@ -32,6 +32,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const [theme, content] = await Promise.all([getTheme(), getContent()]);
   const { pages, contact } = navItems(content);
+  const touch = content.home.sections.find((b) => b.type === "contact" && !b.hidden) as BlockOf<"contact"> | undefined;
   const fontsHref = themeHref(theme);
 
   return (
@@ -52,7 +53,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <Navbar words={content.site} pages={pages} contact={contact} />
         <div className="flex-1">{children}</div>
-        <Footer site={content.site} nav={contact ? [...pages, contact] : pages} />
+        <Footer site={content.site} touch={touch} />
       </body>
     </html>
   );

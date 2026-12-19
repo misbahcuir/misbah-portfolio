@@ -1,25 +1,30 @@
 "use client";
 
-import { Mail, MapPin, Phone } from "lucide-react";
+import { ArrowRight, Download, Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import ProfileButton from "@/components/ProfileButton";
 import ProfileIcon from "@/components/ProfileIcon";
+import Rich from "@/components/Rich";
 import SmartLink, { telLink } from "@/components/SmartLink";
-import type { NavItem, Site } from "@/lib/content";
+import type { BlockOf, Site } from "@/lib/content";
 
-const link = "inline-flex min-h-11 items-center gap-3 text-text2 transition-colors hover:text-brand focus-visible:outline-2 focus-visible:outline-brand";
-const icon = "size-[18px] shrink-0 text-brand";
+const row = "flex min-h-14 items-center gap-4 py-3 text-lg text-ink2";
+const link = `${row} transition-colors hover:text-brand focus-visible:outline-2 focus-visible:outline-brand`;
+const icon = "size-5 shrink-0 text-brand";
+const button = "btn-step inline-flex min-h-14 items-center gap-2 rounded-full px-6 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
-export default function Footer({ site, nav }: { site: Site; nav: NavItem[] }) {
-  if (usePathname().startsWith("/admin")) return null;
+/** The end of every page: an invitation with its buttons on the left, the contact details on the right. */
+export default function Footer({ site, touch }: { site: Site; touch?: BlockOf<"contact"> }) {
+  const path = usePathname();
+  if (path.startsWith("/admin")) return null;
 
   const [first, ...others] = site.links.filter((l) => l.label && l.link);
-  const reach: ReactNode[] = [
+  const details: ReactNode[] = [
     site.location && (
-      <p className="flex items-start gap-3 py-2 text-text2">
-        <MapPin className={`mt-1 ${icon}`} aria-hidden />
+      <p className={row}>
+        <MapPin className={icon} aria-hidden />
         {site.location}
       </p>
     ),
@@ -35,59 +40,45 @@ export default function Footer({ site, nav }: { site: Site; nav: NavItem[] }) {
         {e}
       </a>
     )),
+    ...others.map((l) => (
+      <SmartLink key={l.link} href={l.link} className={link}>
+        <ProfileIcon href={l.link} className={icon} />
+        {l.label}
+      </SmartLink>
+    )),
   ].filter(Boolean);
 
   return (
-    <footer className="bg-wash">
-      <div className="mx-auto max-w-7xl px-5 pb-28 pt-12 sm:px-8 lg:pb-12 lg:pt-16">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
-          <div className="w-60 md:col-span-2 lg:col-span-4">
-            <Link href="/" className="block text-center text-2xl font-bold tracking-tight text-ink2 hover:text-brand-deep">
-              {site.avatar && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={site.avatar} alt="" width={240} height={240} loading="lazy" className="mb-4 size-60 rounded-3xl border-4 border-brand object-cover" />
-              )}
-              {site.name}
-            </Link>
-            {first && <ProfileButton text={site.reachLabel} link={first.link} className="mt-4 w-full justify-center gap-2! whitespace-nowrap pr-4!" />}
-            {others.length > 0 && (
-              <div className="mt-3 flex flex-wrap justify-center gap-3">
-                {others.map((l) => (
-                  <SmartLink
-                    key={l.link}
-                    href={l.link}
-                    aria-label={l.label}
-                    title={l.label}
-                    className="btn-step grid size-11 place-items-center rounded-full bg-brand text-white hover:bg-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-                  >
-                    <ProfileIcon href={l.link} className="size-5" />
-                  </SmartLink>
-                ))}
-              </div>
+    <footer id={touch?.id} className="border-t border-line bg-wash">
+      <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 pb-32 pt-16 sm:px-8 sm:pt-20 lg:grid-cols-12 lg:gap-14 lg:py-28">
+        <div className="lg:col-span-7">
+          {touch && (
+            <>
+              <h2 className="text-balance break-words text-[clamp(2.75rem,6.5vw,5.5rem)] font-bold leading-none tracking-[-0.045em] text-ink2">{touch.label}</h2>
+              <Rich text={touch.line} className="mt-6 max-w-md text-xl leading-snug text-text2" />
+            </>
+          )}
+          <div className={`flex flex-wrap gap-3 ${touch ? "mt-8" : ""}`}>
+            {touch?.linkLabel && path !== "/contact" && (
+              <Link href="/contact" className={`${button} bg-brand text-white hover:bg-brand-deep`}>
+                {touch.linkLabel}
+                <ArrowRight className="arrow-nudge size-4" aria-hidden />
+              </Link>
+            )}
+            {first && <ProfileButton text={`${site.connectLabel} ${first.label}`.trim()} link={first.link} />}
+            {site.file && site.cvButton && (
+              <a href={site.file} className={`${button} border border-brand bg-snow text-brand-deep hover:bg-brand-soft`}>
+                <Download className="size-4" aria-hidden />
+                {site.cvButton}
+              </a>
             )}
           </div>
-          <ul className="lg:col-span-5">
-            {reach.map((r, i) => (
-              <li key={i}>{r}</li>
-            ))}
-          </ul>
-          <ul className="grid grid-cols-2 gap-x-6 self-start lg:col-span-3">
-            {nav.map((n) => (
-              <li key={n.href}>
-                <Link href={n.href} className={link}>
-                  {n.label}
-                </Link>
-              </li>
-            ))}
-            {site.cvLabel && site.file && (
-              <li>
-                <SmartLink href={site.file} className={`${link} min-w-11`}>
-                  {site.cvLabel}
-                </SmartLink>
-              </li>
-            )}
-          </ul>
         </div>
+        <ul className="divide-y divide-line border-y border-line lg:col-span-5">
+          {details.map((d, i) => (
+            <li key={i}>{d}</li>
+          ))}
+        </ul>
       </div>
     </footer>
   );
