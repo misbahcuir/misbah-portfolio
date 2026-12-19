@@ -1,21 +1,25 @@
 "use client";
 
-import { ArrowDown, ArrowUp, ImagePlus, Plus, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, ExternalLink, ImagePlus, Plus, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import type { Entry } from "@/data/cv";
 import { api, upload } from "@/lib/api";
-import { fixLink } from "@/lib/content";
+import { fixLink, PAGE_HREF, type EntryPage } from "@/lib/content";
 import { readDegree, writeDegree, type Course } from "@/lib/degree";
 import type { Section } from "@/lib/entries";
 import { PHOTO_TYPES, preparePhoto } from "@/lib/photo";
 import { Button, ErrorNote, Loading, Modal, btnSecondary, errorText, field, iconBtn, labelText, panel, useFeedback } from "./ui";
 
-const HEADING: Record<Section, string> = {
-  education: "Degrees",
-  experience: "Positions",
-  leadership: "Roles",
-  publication: "Papers",
-};
+/** The lists people add to, in the order of the "Add" screen. `page` is where each one shows. */
+export const ENTRY_KINDS: { section: Section; name: string; one: string; page: EntryPage }[] = [
+  { section: "project", name: "Projects", one: "project", page: "publications" },
+  { section: "publication", name: "Publications", one: "publication", page: "publications" },
+  { section: "education", name: "Academia", one: "degree", page: "education" },
+  { section: "experience", name: "Experience", one: "position", page: "experience" },
+  { section: "leadership", name: "Leadership", one: "role", page: "leadership" },
+];
+export const isSection = (v: string): v is Section => ENTRY_KINDS.some((k) => k.section === v);
+const kindOf = (section: Section) => ENTRY_KINDS.find((k) => k.section === section)!;
 
 // Field labels differ per section (publications reuse the same columns).
 const LABELS: Record<Section, { title: string; org: string; place: string; period: string; note: string }> = {
@@ -23,10 +27,12 @@ const LABELS: Record<Section, { title: string; org: string; place: string; perio
   experience: { title: "Role", org: "Organization", place: "Location or unit", period: "Dates", note: "Note" },
   leadership: { title: "Role", org: "Organization", place: "Location", period: "Dates", note: "Note" },
   publication: { title: "Paper title", org: "Venue or journal", place: "Authors", period: "Date", note: "Type, such as Conference paper" },
+  project: { title: "Project title", org: "Institution or partners", place: "", period: "Dates", note: "Status, such as In progress" },
 };
 
 export default function Entries({ section }: { section: Section }) {
   const { confirm, notify } = useFeedback();
+  const kind = kindOf(section);
   const [entries, setEntries] = useState<Entry[] | null>(null);
   const [editing, setEditing] = useState<{ entry: Entry | null } | null>(null);
   const [moving, setMoving] = useState(false);
@@ -48,7 +54,7 @@ export default function Entries({ section }: { section: Section }) {
 
   async function remove(e: Entry) {
     const yes = await confirm({
-      title: "Delete this entry?",
+      title: `Delete this ${kind.one}?`,
       body: `"${e.title}" and its photo will be removed from your website for good.`,
       action: "Delete",
     });
@@ -56,7 +62,7 @@ export default function Entries({ section }: { section: Section }) {
     try {
       await api(`/api/admin/entries/${e.id}`, { method: "DELETE" });
       setEditing(null);
-      notify("Entry deleted.");
+      notify("Deleted.");
       await load();
     } catch (err) {
       notify(errorText(err, "Could not delete the entry"), "error");
@@ -78,10 +84,21 @@ export default function Entries({ section }: { section: Section }) {
   return (
     <section>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-bold">{HEADING[section]}</h2>
-        <Button kind="secondary" onClick={() => setEditing({ entry: null })}>
+        <div>
+          <h2 className="text-lg font-bold">{kind.name}</h2>
+          <a
+            href={PAGE_HREF[kind.page]}
+            target="_blank"
+            rel="noopener"
+            className="inline-flex min-h-11 items-center gap-2 text-[15px] text-text2 hover:text-brand-deep focus-visible:outline-2 focus-visible:outline-brand"
+          >
+            See them on your website
+            <ExternalLink className="size-4" aria-hidden />
+          </a>
+        </div>
+        <Button onClick={() => setEditing({ entry: null })}>
           <Plus className="size-4" aria-hidden />
-          Add entry
+          Add {kind.one}
         </Button>
       </div>
 
@@ -92,7 +109,7 @@ export default function Entries({ section }: { section: Section }) {
       )}
       {entries === null && !error && <Loading />}
       {entries?.length === 0 && (
-        <p className={`${panel} mt-4 p-8 text-center text-text2`}>Nothing here yet. Add your first entry to fill this page.</p>
+        <p className={`${panel} mt-4 p-8 text-center text-text2`}>Nothing here yet. Add your first {kind.one} and it shows on your website.</p>
       )}
 
       {entries && entries.length > 0 && (
@@ -144,7 +161,7 @@ export default function Entries({ section }: { section: Section }) {
           onDelete={remove}
           onSaved={async () => {
             setEditing(null);
-            notify(editing.entry ? "Changes saved." : "Entry added.");
+            notify(editing.entry ? "Saved. It is on your website now." : "Added. It is on your website now.");
             await load();
           }}
         />
@@ -168,6 +185,8 @@ function EntryEditor({
 }) {
   const { confirm } = useFeedback();
   const L = LABELS[section];
+  const { one } = kindOf(section);
+  const isProject = section === "project";
   const isPub = section === "publication";
   const isDegree = section === "education";
   const [degree] = useState(() => readDegree(entry ?? {}));
@@ -212,7 +231,7 @@ function EntryEditor({
     const payload = {
       title: d.title,
       org: d.org,
-      place: d.place,
+      place: d.place ?? "",
       period: d.period,
       note: d.note,
       ...(isDegree
@@ -253,12 +272,12 @@ function EntryEditor({
 
   return (
     <Modal
-      title={entry ? "Edit entry" : "New entry"}
+      title={entry ? `Edit ${one}` : `New ${one}`}
       onClose={() => void close()}
       footer={
         <>
           <Button type="submit" form="entry-form" busy={busy} busyLabel="Saving…" className="flex-1">
-            {entry ? "Save changes" : "Add entry"}
+            {entry ? "Save changes" : `Add ${one}`}
           </Button>
           {entry && (
             <Button kind="secondary" disabled={busy} onClick={() => onDelete(entry)}>
@@ -273,7 +292,7 @@ function EntryEditor({
         {error && <ErrorNote>{error}</ErrorNote>}
         {text("title", 300, true)}
         {text("org", 300)}
-        {text("place", 300)}
+        {L.place && text("place", 300)}
         {text("period", 100)}
         {text("note", 500)}
         {isDegree && (
@@ -303,7 +322,7 @@ function EntryEditor({
           <>
             <div>
               <label htmlFor="e-bullets" className={labelText}>
-                What you did, one point per line
+                {isProject ? "About the project, one paragraph per line" : "What you did, one point per line"}
               </label>
               <textarea id="e-bullets" name="bullets" rows={6} defaultValue={entry?.bullets?.join("\n")} className={field} />
             </div>

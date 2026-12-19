@@ -74,15 +74,15 @@ export const BLOCKS: Record<BlockType, { name: string; about: string; homeOnly?:
     ],
   },
   cards: {
-    name: "Projects",
+    name: "Cards",
     about: "Cards with a photo, text, tags and a link",
     fields: [
       label,
       {
         key: "items",
-        label: "Projects",
+        label: "Cards",
         kind: "items",
-        add: "Add project",
+        add: "Add card",
         fields: [
           { key: "title", label: "Title", kind: "text", required: true, max: 150 },
           { key: "status", label: "Status, such as In progress", kind: "text", max: 60 },
@@ -118,7 +118,7 @@ export const BLOCKS: Record<BlockType, { name: string; about: string; homeOnly?:
   },
   about: {
     name: "About",
-    about: "Your portrait beside a short text, a few facts and your CV",
+    about: "Your portrait and a short text, then one large card for each fact",
     homeOnly: true,
     fields: [
       label,
@@ -213,14 +213,43 @@ export type Site = {
   cvLabel: string;
   seoTitle: string;
   seoText: string;
+} & Words;
+/** Small words the pages share: buttons, links and messages that belong to no section. */
+export type Words = {
+  shortName: string;
+  homeLabel: string;
+  menuLabel: string;
+  cvButton: string;
+  moreLabel: string;
+  paperLabel: string;
+  thesisLabel: string;
+  nextLabel: string;
+  emptyText: string;
+  missingTitle: string;
+  missingButton: string;
 };
 export type Fact = { term: string; value: string; detail: string };
 export type Hero = { title: string; line: string; buttons: Link[] };
 export type Home = { hero: Hero; sections: Block[] };
 export type Page = { label: string; title: string; intro: string; inMenu: boolean; sections: Block[] };
-export type ContactPage = Page & { formTitle: string; formText: string };
+export type ResearchPage = Page & { projectsTitle: string; layers: string[] };
+export type FormWords = {
+  writeLabel: string;
+  nameLabel: string;
+  emailLabel: string;
+  messageLabel: string;
+  sendLabel: string;
+  sendingLabel: string;
+  formTitle: string;
+  formText: string;
+  againLabel: string;
+  invalidText: string;
+  failedText: string;
+  offlineText: string;
+};
+export type ContactPage = Page & FormWords;
 export type EntryPage = "education" | "experience" | "publications" | "leadership";
-export type Content = { site: Site; home: Home; contact: ContactPage } & Record<EntryPage, Page>;
+export type Content = { site: Site; home: Home; contact: ContactPage; publications: ResearchPage } & Record<Exclude<EntryPage, "publications">, Page>;
 export type DocKey = keyof Content;
 
 export const HERO_FIELDS: Field[] = [
@@ -242,10 +271,41 @@ export const PAGE_FIELDS: Field[] = [
   { key: "inMenu", label: "Show this page in the menu", kind: "switch" },
 ];
 
-export const CONTACT_FIELDS: Field[] = [
+const word = (key: string, name: string, max = 60): Field => ({ key, label: name, kind: "text", required: true, max });
+
+export const RESEARCH_FIELDS: Field[] = [
   ...PAGE_FIELDS,
-  { key: "formTitle", label: "Title after someone sends a message", kind: "text", max: 80 },
-  { key: "formText", label: "Text after someone sends a message", kind: "text", max: 200 },
+  word("projectsTitle", "Title above your projects", 80),
+  { key: "layers", label: "Words on the five 3D layers, from the bottom up", kind: "list", add: "Add word" },
+];
+
+export const FORM_FIELDS: Field[] = [
+  word("writeLabel", "Button at the top of the page"),
+  word("nameLabel", "Name field"),
+  word("emailLabel", "Email field"),
+  word("messageLabel", "Message field"),
+  word("sendLabel", "Send button"),
+  word("sendingLabel", "Send button while it sends"),
+  word("formTitle", "Title after someone sends a message", 80),
+  word("formText", "Text after someone sends a message", 200),
+  word("againLabel", "Button to send another message"),
+  word("invalidText", "Message when the details are wrong", 200),
+  word("failedText", "Message when sending fails", 200),
+  word("offlineText", "Message when there is no connection", 200),
+];
+
+export const WORD_FIELDS: Field[] = [
+  word("shortName", "Your name in the menu bar", 30),
+  word("homeLabel", "Home in the menu", 30),
+  word("menuLabel", "Menu button on phones", 20),
+  word("cvButton", "CV button in About me"),
+  word("moreLabel", "Link on a degree, position or role"),
+  word("paperLabel", "Link on a paper"),
+  word("thesisLabel", "Word above a thesis title"),
+  word("nextLabel", "Word above the next page's name"),
+  word("emptyText", "Text on a page with nothing added yet", 120),
+  word("missingTitle", "Title when a page doesn't exist"),
+  word("missingButton", "Button when a page doesn't exist"),
 ];
 
 export const SITE_FIELDS: Field[] = [
@@ -264,7 +324,11 @@ export const SITE_FIELDS: Field[] = [
   { key: "cvLabel", label: "CV link text in the footer", kind: "text", max: 40 },
   { key: "seoTitle", label: "Title in Google results", kind: "text", max: 70 },
   { key: "seoText", label: "Description in Google results", kind: "long" },
+  ...WORD_FIELDS,
 ];
+
+/** The fields in a page's own heading. The contact form's words have a form of their own. */
+export const headingFields = (key: EntryPage | "contact") => (key === "publications" ? RESEARCH_FIELDS : PAGE_FIELDS);
 
 export const PAGE_HREF: Record<EntryPage | "contact", string> = {
   education: "/education",
@@ -282,7 +346,7 @@ const skillGroups = skills.map((s) => ({ title: s.group, items: s.items }));
 export const DEFAULT_CONTENT: Content = {
   site: {
     name: "Misbah Uddin",
-    tagline: "International Relations, University of Chittagong",
+    tagline: "International Relations graduate",
     emails: contact.emails,
     location: contact.location,
     links: [],
@@ -291,10 +355,21 @@ export const DEFAULT_CONTENT: Content = {
     seoTitle: "Misbah Uddin, International Relations researcher",
     seoText:
       "International Relations researcher at the University of Chittagong, working on global AI governance, AI policy and the geopolitics of artificial intelligence.",
+    shortName: "Misbah",
+    homeLabel: "Home",
+    menuLabel: "Menu",
+    cvButton: "Download CV",
+    moreLabel: "Learn more",
+    paperLabel: "Read the paper",
+    thesisLabel: "Thesis",
+    nextLabel: "Next",
+    emptyText: "Nothing here yet.",
+    missingTitle: "Page not found",
+    missingButton: "Back to home",
   },
   home: {
     hero: {
-      title: "How can the world govern artificial intelligence?",
+      title: "When artificial intelligence gets it wrong, who answers?",
       line: "I'm Misbah Uddin. I research global AI governance, and I founded the Initiative for Global AI Cooperation.",
       buttons: [
         { label: "Contact", link: "/contact" },
@@ -308,13 +383,13 @@ export const DEFAULT_CONTENT: Content = {
         hidden: false,
         label: "About me",
         body: [
-          "I am a postgraduate student in International Relations at the University of Chittagong. I want to understand how states can agree on rules for AI, and what those rules mean for countries like Bangladesh.",
+          "I am an International Relations graduate from the University of Chittagong. I want to understand how states can agree on rules for AI, and what those rules mean for countries like Bangladesh.",
         ],
         facts: [
           { term: "Position", value: "Research Assistant", detail: "Hong Kong Research Center for Asian Studies, Bangladesh Center" },
-          { term: "Founder", value: "Initiative for Global AI Cooperation", detail: "" },
+          { term: "Founder", value: "Initiative for Global AI Cooperation", detail: "I founded it to support cooperation between countries on artificial intelligence." },
           { term: "Research", value: "Global AI governance", detail: "Geopolitics of AI, critical minerals" },
-          { term: "Studying", value: "M.S.S. in International Relations", detail: "University of Chittagong" },
+          { term: "Education", value: "International Relations graduate", detail: "University of Chittagong" },
         ],
         image: "",
       },
@@ -323,12 +398,12 @@ export const DEFAULT_CONTENT: Content = {
         type: "feature",
         hidden: false,
         label: "My research",
-        title: "Global AI governance",
+        title: "Who gets to write the rules?",
         status: "Research in progress",
         summary:
           "How AI is governed across borders, which states set the rules, and what the race for chips, data and compute means for smaller states such as Bangladesh.",
         questions: [
-          "Who writes the rules for AI: Washington, Beijing, Brussels or the UN?",
+          "Will Washington, Beijing, Brussels or the UN set the terms?",
           "How do export controls on chips reshape alliances?",
           "Where can a small state like Bangladesh find room to act?",
         ],
@@ -355,7 +430,7 @@ export const DEFAULT_CONTENT: Content = {
       {
         id: "initiative",
         type: "highlight",
-        hidden: false,
+        hidden: true,
         label: "My initiative",
         title: "Initiative for Global AI Cooperation",
         event: "",
@@ -400,33 +475,32 @@ export const DEFAULT_CONTENT: Content = {
     title: "Academic training in International Relations",
     intro:
       "Postgraduate and undergraduate study at the University of Chittagong, with a methods-heavy grounding in qualitative and quantitative research.",
-    sections: [{ id: "interests", type: "tags", hidden: false, label: "Research interests", items: researchInterests }],
+    sections: [{ id: "interests", type: "tags", hidden: true, label: "Research interests", items: researchInterests }],
   }),
   experience: page({
     label: "Experience",
     title: "Research and fieldwork",
     intro: "From literature reviews and field surveys to election observation, work that turns evidence into insight.",
-    sections: [{ id: "skills", type: "groups", hidden: false, label: "Skills", groups: skillGroups }],
+    sections: [{ id: "skills", type: "groups", hidden: true, label: "Skills", groups: skillGroups }],
   }),
-  publications: page({
+  publications: {
+    projectsTitle: "Projects",
+    layers: ["Minerals", "Chips", "Computing power", "Models", "Rules"],
+    ...page({
     label: "Research",
     title: "From critical minerals to the rules for AI",
-    intro: "My papers, projects and field research on who holds the materials, the technology and the rules.",
+    intro: "My papers, topics and field research on who holds the materials, the technology and the rules.",
     sections: [
       {
-        id: "projects",
-        type: "cards",
+        id: "topics",
+        type: "groups",
         hidden: false,
-        label: "Projects",
-        items: [
-          {
-            title: "The geopolitics of artificial intelligence",
-            status: "In progress",
-            text: "How AI is governed across borders, which states set the rules, and what the race for chips, data and compute means for smaller states.",
-            tags: ["AI governance", "Tech policy"],
-            image: "",
-            link: "",
-          },
+        label: "What I study",
+        groups: [
+          { title: "Global AI governance", items: ["International rules", "Accountability", "Small states"] },
+          { title: "Geopolitics of AI", items: ["Chips", "Data", "Computing power", "Export controls"] },
+          { title: "Critical minerals", items: ["Rare earths", "Energy transition", "Global South"] },
+          { title: "Global politics", items: ["International political economy", "Environmental security"] },
         ],
       },
       {
@@ -463,6 +537,7 @@ export const DEFAULT_CONTENT: Content = {
       },
     ],
   }),
+  },
   leadership: page({
     label: "Leadership",
     title: "Organizing, building, and communicating research",
@@ -474,8 +549,18 @@ export const DEFAULT_CONTENT: Content = {
       title: "Get in touch",
       intro: "For research collaboration, conference or editorial enquiries, or just to say hello.",
     }),
+    writeLabel: "Write a message",
+    nameLabel: "Name",
+    emailLabel: "Email",
+    messageLabel: "Message",
+    sendLabel: "Send message",
+    sendingLabel: "Sending…",
     formTitle: "Message received",
     formText: "Thank you. I'll get back to you soon.",
+    againLabel: "Send another",
+    invalidText: "Please check your details and try again.",
+    failedText: "Something went wrong.",
+    offlineText: "Couldn't reach the server. Please email me directly instead.",
   },
 };
 
@@ -526,12 +611,18 @@ export function mergeContent(raw: unknown): Content {
       sections: tidyBlocks(saved.home.sections),
     };
   }
-  for (const key of ["education", "experience", "publications", "leadership"] as const) {
+  if (isObject(saved.publications)) {
+    out.publications = {
+      ...(over(RESEARCH_FIELDS, out.publications, saved.publications) as ResearchPage),
+      sections: tidyBlocks(saved.publications.sections),
+    };
+  }
+  for (const key of ["education", "experience", "leadership"] as const) {
     const s = saved[key];
     if (isObject(s)) out[key] = { ...(over(PAGE_FIELDS, out[key], s) as Page), sections: tidyBlocks(s.sections) };
   }
   if (isObject(saved.contact)) {
-    out.contact = { ...(over(CONTACT_FIELDS, out.contact, saved.contact) as ContactPage), sections: tidyBlocks(saved.contact.sections) };
+    out.contact = { ...(over([...PAGE_FIELDS, ...FORM_FIELDS], out.contact, saved.contact) as ContactPage), sections: tidyBlocks(saved.contact.sections) };
   }
   return out;
 }

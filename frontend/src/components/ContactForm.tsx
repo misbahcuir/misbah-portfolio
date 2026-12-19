@@ -2,25 +2,20 @@
 
 import { CheckCircle2, Loader2, Send } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import type { FormWords } from "@/lib/content";
 
 // Same-site path; the site forwards /api/* to the backend (see next.config.ts).
 const API = "";
 
 type Status = "idle" | "sending" | "sent" | "error";
-type Problem = "invalid" | "server" | "offline";
+type Problem = "invalidText" | "failedText" | "offlineText";
 
 const field =
   "w-full rounded-xl border border-line bg-snow px-4 py-3 text-base text-ink2 outline-none transition-colors hover:border-muted2 focus-visible:border-brand focus-visible:ring-2 focus-visible:ring-brand/25";
 
-const PROBLEMS: Record<Problem, string> = {
-  invalid: "Please check your details and try again.",
-  server: "Something went wrong.",
-  offline: "Couldn't reach the server. Please email me directly instead.",
-};
-
-export default function ContactForm({ title, text }: { title: string; text: string }) {
+export default function ContactForm({ words }: { words: FormWords }) {
   const [status, setStatus] = useState<Status>("idle");
-  const [problem, setProblem] = useState<Problem>("server");
+  const [problem, setProblem] = useState<Problem>("failedText");
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -35,14 +30,14 @@ export default function ContactForm({ title, text }: { title: string; text: stri
       });
       if (!res.ok) {
         const body = await res.json().catch(() => null);
-        setProblem(body?.error === "Invalid input" ? "invalid" : "server");
+        setProblem(body?.error === "Invalid input" ? "invalidText" : "failedText");
         setStatus("error");
         return;
       }
       form.reset();
       setStatus("sent");
     } catch {
-      setProblem("offline");
+      setProblem("offlineText");
       setStatus("error");
     }
   }
@@ -52,17 +47,17 @@ export default function ContactForm({ title, text }: { title: string; text: stri
       <div role="status" className="rounded-2xl border border-brand/30 bg-brand-soft p-8">
         <CheckCircle2 className="size-8 text-brand" aria-hidden />
         <p className="mt-4 text-2xl font-medium text-ink2">
-          {title}
+          {words.formTitle}
         </p>
         <p className="mt-2 text-text2">
-          {text}
+          {words.formText}
         </p>
         <button
           type="button"
           onClick={() => setStatus("idle")}
           className="mt-6 min-h-11 text-sm font-medium text-brand underline underline-offset-4 hover:text-brand-deep"
         >
-          Send another
+          {words.againLabel}
         </button>
       </div>
     );
@@ -72,26 +67,26 @@ export default function ContactForm({ title, text }: { title: string; text: stri
     <form onSubmit={onSubmit} className="grid gap-5 sm:grid-cols-2">
       <div>
         <label htmlFor="name" className="mb-2 block text-sm font-medium text-text2">
-          Name
+          {words.nameLabel}
         </label>
         <input id="name" name="name" required maxLength={100} autoComplete="name" className={field} />
       </div>
       <div>
         <label htmlFor="email" className="mb-2 block text-sm font-medium text-text2">
-          Email
+          {words.emailLabel}
         </label>
         <input id="email" name="email" type="email" required maxLength={200} autoComplete="email" className={field} />
       </div>
       <div className="sm:col-span-2">
         <label htmlFor="message" className="mb-2 block text-sm font-medium text-text2">
-          Message
+          {words.messageLabel}
         </label>
         <textarea id="message" name="message" required maxLength={2000} rows={5} className={`${field} resize-y`} />
       </div>
 
       {status === "error" && (
         <p role="alert" className="text-sm font-medium text-red-700 sm:col-span-2">
-          {PROBLEMS[problem]}
+          {words[problem]}
         </p>
       )}
 
@@ -107,7 +102,7 @@ export default function ContactForm({ title, text }: { title: string; text: stri
           ) : (
             <Send className="size-4" aria-hidden />
           )}
-          {status === "sending" ? "Sending…" : "Send message"}
+          {status === "sending" ? words.sendingLabel : words.sendLabel}
         </button>
       </div>
     </form>

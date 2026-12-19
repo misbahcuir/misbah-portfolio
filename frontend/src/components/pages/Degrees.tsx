@@ -1,12 +1,13 @@
 import { Tilt3D } from "@/components/home/Scroll3D";
 import type { Entry } from "@/data/cv";
+import type { Words } from "@/lib/content";
 import { readDegree } from "@/lib/degree";
 import Courses from "./Courses";
 import { Bullets, Empty, More, Photo } from "./parts";
 
 /** Degrees as sheets: on a large screen each one slides over the one before it and leaves its edge showing, unless one is too long for that. */
-export default function Degrees({ entries }: { entries: Entry[] }) {
-  if (!entries.length) return <Empty />;
+export default function Degrees({ entries, words }: { entries: Entry[]; words: Words }) {
+  if (!entries.length) return <Empty>{words.emptyText}</Empty>;
   const degrees = entries.map(readDegree);
   const long = degrees.some((d) => d.thesis || d.points.length > 2 || d.courses.length > 12 || d.courses.some((c) => c.detail)) || entries.some((e) => e.image_url);
   return (
@@ -22,7 +23,7 @@ export default function Degrees({ entries }: { entries: Entry[] }) {
                 }`}
               >
                 <div className="lg:col-span-5">
-                  <h2 className="text-balance text-3xl font-bold leading-[1.08] tracking-[-0.025em] sm:text-5xl">{e.title}</h2>
+                  <h2 className="text-balance text-[1.75rem] font-bold leading-[1.12] sm:text-4xl">{e.title}</h2>
                   <p className={`mt-5 text-lg font-medium ${strong ? "" : "text-brand-deep"}`}>{e.period}</p>
                 </div>
                 <div className="lg:col-span-7">
@@ -32,13 +33,13 @@ export default function Degrees({ entries }: { entries: Entry[] }) {
                   {e.note && <p className={`mt-1 ${strong ? "text-white/80" : "text-text2"}`}>{e.note}</p>}
                   {degrees[i].thesis && (
                     <div className={`mt-7 rounded-2xl p-5 sm:p-6 ${strong ? "bg-white/10" : "bg-brand-soft"}`}>
-                      <p className={`text-[15px] font-medium ${strong ? "text-white/85" : "text-brand-deep"}`}>Thesis</p>
+                      <p className={`text-[15px] font-medium ${strong ? "text-white/85" : "text-brand-deep"}`}>{words.thesisLabel}</p>
                       <p className="mt-1 text-balance text-xl font-bold leading-snug sm:text-2xl">{degrees[i].thesis}</p>
                     </div>
                   )}
                   <Courses items={degrees[i].courses} dark={strong} />
                   <Bullets items={degrees[i].points} dark={strong} />
-                  <More href={e.link} dark={strong} />
+                  <More href={e.link} dark={strong}>{words.moreLabel}</More>
                 </div>
               </article>
             </Tilt3D>

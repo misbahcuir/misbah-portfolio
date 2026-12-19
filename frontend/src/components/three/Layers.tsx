@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import Stage, { ease, shadows, type Built, type Ctx } from "./Stage";
@@ -7,7 +8,7 @@ import Stage, { ease, shadows, type Built, type Ctx } from "./Stage";
 const W = 2.5;
 const GAP = 1.02;
 
-function build({ scene, color, label }: Ctx): Built {
+const build = (names: string[]) => ({ scene, color, label }: Ctx): Built => {
   scene.environmentIntensity = 0.5;
   const root = new THREE.Group();
   scene.add(root);
@@ -26,9 +27,8 @@ function build({ scene, color, label }: Ctx): Built {
   };
 
   // From the ground up, what AI is built on. Each layer draws itself on its slab.
-  const layers: [string, THREE.Material, (g: THREE.Group) => void][] = [
+  const layers: [THREE.Material, (g: THREE.Group) => void][] = [
     [
-      "Minerals",
       mid,
       (g) => {
         for (let i = 0; i < 11; i++) {
@@ -41,7 +41,6 @@ function build({ scene, color, label }: Ctx): Built {
       },
     ],
     [
-      "Chips",
       white,
       (g) => {
         for (const x of [-0.6, 0.6])
@@ -52,7 +51,6 @@ function build({ scene, color, label }: Ctx): Built {
       },
     ],
     [
-      "Computing power",
       pale,
       (g) => {
         for (let i = 0; i < 4; i++)
@@ -65,7 +63,6 @@ function build({ scene, color, label }: Ctx): Built {
       },
     ],
     [
-      "Models",
       white,
       (g) => {
         const cols = [3, 4, 4, 3].map((n, c) => Array.from({ length: n }, (_, i) => new THREE.Vector3(-0.84 + c * 0.56, 0.14, (i - (n - 1) / 2) * 0.5)));
@@ -76,7 +73,6 @@ function build({ scene, color, label }: Ctx): Built {
       },
     ],
     [
-      "Rules",
       brand,
       (g) => {
         // A treaty: two pages, lines of text, and a seal.
@@ -89,7 +85,7 @@ function build({ scene, color, label }: Ctx): Built {
     ],
   ];
 
-  const slabs = layers.map(([name, top, draw], i) => {
+  const slabs = layers.map(([top, draw], i) => {
     const g = new THREE.Group();
     add(g, new RoundedBoxGeometry(W, 0.13, W, 3, 0.05), top, 0, -0.065);
     draw(g);
@@ -97,7 +93,7 @@ function build({ scene, color, label }: Ctx): Built {
     const at = new THREE.Object3D();
     at.position.set(W / 2, -0.32, W / 2);
     g.add(at);
-    label(name, at);
+    if (names[i]) label(names[i], at);
     return { g, i };
   });
 
@@ -130,9 +126,11 @@ function build({ scene, color, label }: Ctx): Built {
       root.rotation.y = Math.PI / 4 + Math.sin(t * 0.25) * 0.22;
     },
   };
-}
+};
 
 /** What AI stands on, layer by layer, from minerals to the rules written over it. */
-export default function Layers() {
-  return <Stage build={build} dark name="Five layers one above another: minerals, chips, computing power, models and rules" />;
+export default function Layers({ names }: { names: string[] }) {
+  const key = names.join("\n");
+  const scene = useMemo(() => build(key.split("\n")), [key]);
+  return <Stage build={scene} dark name="Five layers one above another: minerals, chips, computing power, models and rules" />;
 }

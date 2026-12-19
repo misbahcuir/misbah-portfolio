@@ -1,21 +1,24 @@
 "use client";
 
-import { ExternalLink, House, Inbox, Palette, SquarePen, UserRound, type LucideIcon } from "lucide-react";
+import { CirclePlus, ExternalLink, House, Inbox, Palette, SquarePen, UserRound, type LucideIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { api, ApiError, SIGNED_OUT } from "@/lib/api";
 import AccountPanel from "./AccountPanel";
 import AppearanceManager from "./AppearanceManager";
 import ContentManager, { isTab } from "./ContentManager";
+import { isSection } from "./Entries";
+import EntriesManager from "./EntriesManager";
 import MessagesPanel, { type Message } from "./MessagesPanel";
 import Overview from "./Overview";
 import { Button, ErrorNote, FeedbackProvider, Loading, errorText } from "./ui";
 
-type View = "home" | "content" | "messages" | "appearance" | "account";
+type View = "home" | "entries" | "content" | "messages" | "appearance" | "account";
 
 const VIEWS: { id: View; label: string; title: string; icon: LucideIcon }[] = [
   { id: "home", label: "Home", title: "Overview", icon: House },
-  { id: "content", label: "Content", title: "Content", icon: SquarePen },
+  { id: "entries", label: "Add", title: "Add and edit", icon: CirclePlus },
+  { id: "content", label: "Texts", title: "Page texts", icon: SquarePen },
   { id: "messages", label: "Messages", title: "Messages", icon: Inbox },
   { id: "appearance", label: "Design", title: "Design", icon: Palette },
   { id: "account", label: "Account", title: "Account", icon: UserRound },
@@ -145,6 +148,7 @@ function Shell() {
 
       <main className="mx-auto max-w-5xl px-5 pb-32 pt-6 lg:px-10 lg:pb-16 lg:pt-8">
         {view.id === "home" && <Overview user={user} messages={messages} />}
+        {view.id === "entries" && <EntriesManager section={isSection(sub) ? sub : "project"} />}
         {view.id === "content" && <ContentManager tab={isTab(sub) ? sub : "home"} />}
         {view.id === "messages" && <MessagesPanel messages={messages} setMessages={setMessages} openId={Number(sub) || null} />}
         {view.id === "appearance" && <AppearanceManager />}
@@ -156,13 +160,13 @@ function Shell() {
         aria-label="Dashboard"
         className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-snow pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
-        <ul className="mx-auto grid max-w-xl grid-cols-5">
+        <ul className="mx-auto grid max-w-xl grid-cols-6">
           {VIEWS.map(({ id, label, icon: Icon }) => (
             <li key={id}>
               <a
                 href={`#${id}`}
                 aria-current={view.id === id ? "page" : undefined}
-                className={`relative flex h-16 flex-col items-center justify-center gap-1 text-xs focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand ${
+                className={`relative flex h-16 flex-col items-center justify-center gap-1 text-[11px] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand ${
                   view.id === id ? "font-medium text-brand-deep" : "text-muted2"
                 }`}
               >

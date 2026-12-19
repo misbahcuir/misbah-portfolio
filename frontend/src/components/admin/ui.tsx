@@ -233,3 +233,28 @@ export function FeedbackProvider({ children }: { children: ReactNode }) {
     </FeedbackContext.Provider>
   );
 }
+
+/** A row of links between the parts of one screen. It scrolls sideways on a phone. */
+export function Tabs({ label, current, items }: { label: string; current: string; items: { id: string; label: string; href: string }[] }) {
+  return (
+    <nav aria-label={label} className="-mx-5 overflow-x-auto px-5 [scrollbar-width:none] lg:mx-0 lg:px-0">
+      <ul className="flex w-max gap-2 py-1">
+        {items.map((t) => (
+          <li key={t.id}>
+            <a
+              href={t.href}
+              aria-current={current === t.id ? "page" : undefined}
+              // Brings the current tab into view on a phone.
+              ref={current === t.id ? (el) => el?.scrollIntoView({ inline: "center", block: "nearest" }) : undefined}
+              className={`flex min-h-11 items-center rounded-full border px-5 text-[15px] transition-colors focus-visible:outline-2 focus-visible:outline-brand ${
+                current === t.id ? "border-brand bg-brand-soft font-medium text-brand-deep" : "border-line bg-snow text-text2 hover:border-brand"
+              }`}
+            >
+              {t.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}

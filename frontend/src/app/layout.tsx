@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Google_Sans } from "next/font/google";
+import { Google_Sans, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/nav/Navbar";
 import Footer from "@/components/Footer";
@@ -14,6 +14,9 @@ const googleSans = Google_Sans({
   subsets: ["latin"],
   weight: ["400", "500", "700"],
 });
+
+// A coding face for every heading.
+const mono = JetBrains_Mono({ variable: "--font-code", subsets: ["latin"], weight: ["500", "700"] });
 
 export async function generateMetadata(): Promise<Metadata> {
   const { site } = await getContent();
@@ -34,7 +37,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${googleSans.variable} h-full antialiased`}
+      className={`${googleSans.variable} ${mono.variable} h-full antialiased`}
     >
       <head>
         {fontsHref && (
@@ -47,7 +50,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <style dangerouslySetInnerHTML={{ __html: themeCss(theme) }} />
       </head>
       <body className="min-h-full flex flex-col">
-        <Navbar name={content.site.name} pages={pages} contact={contact} />
+        <Navbar words={content.site} pages={pages} contact={contact} />
         <div className="flex-1">{children}</div>
         <Footer site={content.site} nav={contact ? [...pages, contact] : pages} />
       </body>

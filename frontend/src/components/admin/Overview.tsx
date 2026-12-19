@@ -5,8 +5,9 @@ import { useEffect, useState } from "react";
 import type { Entry } from "@/data/cv";
 import { api } from "@/lib/api";
 import type { Section } from "@/lib/entries";
-import { DEFAULT_CONTENT, mergeContent, type EntryPage } from "@/lib/content";
-import { ENTRY_SECTION, TABS, tabName } from "./ContentManager";
+import { DEFAULT_CONTENT, mergeContent } from "@/lib/content";
+import { TABS, tabName } from "./ContentManager";
+import { ENTRY_KINDS } from "./Entries";
 import type { Message } from "./MessagesPanel";
 import { btnPrimary, panel } from "./ui";
 
@@ -44,29 +45,19 @@ export default function Overview({ user, messages }: { user: string; messages: M
       </section>
 
       <section>
-        <h2 className="text-lg font-bold">Change your website</h2>
-        <ul className={`${panel} mt-3 divide-y divide-line overflow-hidden`}>
-          {TABS.map((t) => {
-            const section = t in ENTRY_SECTION ? ENTRY_SECTION[t as EntryPage] : null;
-            const n = section && entries ? entries.filter((e) => e.section === section).length : null;
-            return (
-              <li key={t}>
-                <a
-                  href={`#content/${t}`}
-                  className="flex min-h-14 items-center gap-4 px-5 py-3 transition-colors hover:bg-wash focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
-                >
-                  <span className="min-w-0 flex-1 truncate font-medium">{tabName(content, t)}</span>
-                  {n !== null && (
-                    <span className="text-sm text-text2 tabular-nums">
-                      {n} {n === 1 ? "entry" : "entries"}
-                    </span>
-                  )}
-                  <ChevronRight className="size-5 text-muted2" aria-hidden />
-                </a>
-              </li>
-            );
+        <h2 className="text-lg font-bold">Add something</h2>
+        <p className="mt-1 text-text2">It shows on your website as soon as you save it.</p>
+        <List
+          items={ENTRY_KINDS.map((k) => {
+            const n = entries?.filter((e) => e.section === k.section).length;
+            return { href: `#entries/${k.section}`, label: k.name, note: n === undefined ? "" : String(n) };
           })}
-        </ul>
+        />
+      </section>
+
+      <section>
+        <h2 className="text-lg font-bold">Change the texts on a page</h2>
+        <List items={TABS.map((t) => ({ href: `#content/${t}`, label: tabName(content, t), note: "" }))} />
       </section>
 
       <section>
@@ -93,5 +84,24 @@ export default function Overview({ user, messages }: { user: string; messages: M
         )}
       </section>
     </div>
+  );
+}
+
+function List({ items }: { items: { href: string; label: string; note: string }[] }) {
+  return (
+    <ul className={`${panel} mt-3 divide-y divide-line overflow-hidden`}>
+      {items.map((it) => (
+        <li key={it.href}>
+          <a
+            href={it.href}
+            className="flex min-h-14 items-center gap-4 px-5 py-3 transition-colors hover:bg-wash focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
+          >
+            <span className="min-w-0 flex-1 truncate font-medium">{it.label}</span>
+            {it.note && <span className="text-sm text-text2 tabular-nums">{it.note}</span>}
+            <ChevronRight className="size-5 text-muted2" aria-hidden />
+          </a>
+        </li>
+      ))}
+    </ul>
   );
 }

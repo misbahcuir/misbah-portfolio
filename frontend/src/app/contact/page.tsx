@@ -21,11 +21,11 @@ export default async function ContactPage() {
           href="#write"
           className="enter btn-step mt-8 inline-flex min-h-12 items-center rounded-full bg-brand px-6 font-medium text-white [--d:.3s] hover:bg-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
         >
-          Write a message
+          {contact.writeLabel}
         </a>
       </PageHero>
-      <section id="write" className={`${container} grid scroll-mt-20 gap-12 py-20 sm:py-28 lg:grid-cols-12 lg:gap-14`}>
-        <h2 className="sr-only">Write a message</h2>
+      <section id="write" className={`${container} grid gap-12 py-20 sm:py-28 lg:grid-cols-12 lg:gap-14`}>
+        <h2 className="sr-only">{contact.writeLabel}</h2>
         <ul className="divide-y divide-line self-start border-y border-line lg:col-span-5">
           {site.emails.map((e) => (
             <li key={e}>
@@ -51,7 +51,7 @@ export default async function ContactPage() {
           )}
         </ul>
         <div className="rounded-3xl border border-line bg-wash p-6 sm:p-10 lg:col-span-7">
-          <ContactForm title={contact.formTitle} text={contact.formText} />
+          <ContactForm words={contact} />
         </div>
       </section>
       <ExtraSections blocks={contact.sections} />

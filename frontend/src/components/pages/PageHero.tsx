@@ -24,17 +24,17 @@ export default function PageHero({
   const wide = layout === "wide";
   return (
     <section
-      className={`relative isolate flex min-h-[calc(100svh-4.5rem)] flex-col overflow-hidden lg:max-h-[60rem] lg:min-h-[max(36rem,calc(100svh-4.5rem))] ${
+      className={`relative isolate flex min-h-svh flex-col overflow-hidden lg:max-h-[60rem] lg:min-h-[max(40rem,100svh)] ${
         dark ? "bg-[radial-gradient(circle_at_70%_40%,var(--brand-deep),color-mix(in_oklab,var(--brand-deep)_45%,black)_75%)] text-white" : `${GROUND} text-ink2`
       }`}
     >
       <div
-        className={`relative z-10 mx-auto w-full max-w-7xl px-5 pt-10 sm:px-8 sm:pt-14 ${
-          wide ? "lg:grid lg:grid-cols-12 lg:items-end lg:gap-10" : "pointer-events-none lg:my-auto lg:grid lg:grid-cols-12 lg:py-16"
+        className={`relative z-10 mx-auto w-full max-w-7xl px-5 pt-10 sm:px-8 sm:pt-14 lg:pt-28 ${
+          wide ? "lg:grid lg:grid-cols-12 lg:items-end lg:gap-10" : "pointer-events-none lg:my-auto lg:grid lg:grid-cols-12 lg:pb-12"
         }`}
       >
         <div className={wide ? "lg:col-span-8" : `pointer-events-auto lg:col-span-6 ${layout === "left" ? "lg:col-start-7" : ""}`}>
-          <h1 className="enter text-balance break-words text-[clamp(2.5rem,5.4vw,5rem)] font-bold leading-[1.04] tracking-[-0.035em]">{title}</h1>
+          <h1 className="enter text-balance break-words text-[clamp(1.875rem,min(4vw,7.4svh),4.5rem)] font-bold leading-[1.12]">{title}</h1>
           {intro && !wide && <Intro dark={dark}>{intro}</Intro>}
           {children}
         </div>

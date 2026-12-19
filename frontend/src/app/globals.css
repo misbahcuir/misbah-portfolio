@@ -41,11 +41,19 @@ body {
   font-family: var(--font-text, var(--font-google-sans), system-ui, sans-serif);
 }
 
+/* Headings: a coding face, all in small letters. A heading font chosen in the dashboard replaces the face. */
 h1,
 h2,
 h3,
 .title-face {
-  font-family: var(--font-titles, inherit);
+  font-family: var(--font-titles, var(--font-code), ui-monospace, monospace);
+  letter-spacing: -0.06em;
+  text-transform: lowercase;
+}
+.dash :is(h1, h2, h3):not(.title-face) {
+  font-family: inherit;
+  letter-spacing: normal;
+  text-transform: none;
 }
 
 ::selection {
@@ -112,6 +120,36 @@ h3,
   animation-delay: var(--d, 0s);
 }
 
+/* A typing caret after the headline: it blinks a few times, then stays. */
+@keyframes caret {
+  50% {
+    opacity: 0;
+  }
+}
+.caret::after {
+  content: "";
+  display: inline-block;
+  width: 0.5em;
+  height: 0.78em;
+  margin-left: 0.14em;
+  vertical-align: -0.06em;
+  background: var(--brand);
+  animation: caret 0.9s steps(1) 5;
+}
+
+/* The phone menu grows out of its button in the bottom right corner. */
+@keyframes menu-open {
+  from {
+    clip-path: circle(0 at calc(100% - 4rem) calc(100% - 3rem));
+  }
+  to {
+    clip-path: circle(150vmax at calc(100% - 4rem) calc(100% - 3rem));
+  }
+}
+.menu-open {
+  animation: menu-open 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 /* Hover layer: linked cards lift 2px, buttons step up and press down (fine pointers only). */
 .lift {
   transition: transform 150ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -140,7 +178,9 @@ h3,
 }
 @media (prefers-reduced-motion: reduce) {
   .enter,
-  .enter-settle {
+  .enter-settle,
+  .menu-open,
+  .caret::after {
     animation: none;
   }
   .lift,

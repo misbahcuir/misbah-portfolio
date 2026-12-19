@@ -5,32 +5,24 @@ import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import {
   BLOCKS,
-  CONTACT_FIELDS,
+  FORM_FIELDS,
   HERO_FIELDS,
-  PAGE_FIELDS,
   PAGE_HREF,
   SITE_FIELDS,
+  WORD_FIELDS,
+  headingFields,
   mergeContent,
   newBlock,
   type Block,
   type BlockType,
   type Content,
   type DocKey,
-  type EntryPage,
   type Field,
   type Values,
 } from "@/lib/content";
-import type { Section } from "@/lib/entries";
-import Entries from "./Entries";
+import { ENTRY_KINDS } from "./Entries";
 import FieldsEditor from "./FieldsEditor";
-import { Button, ErrorNote, Loading, Modal, errorText, iconBtn, panel, useFeedback } from "./ui";
-
-export const ENTRY_SECTION: Record<EntryPage, Section> = {
-  education: "education",
-  experience: "experience",
-  publications: "publication",
-  leadership: "leadership",
-};
+import { Button, ErrorNote, Loading, Modal, Tabs, errorText, iconBtn, panel, useFeedback } from "./ui";
 
 // In the website's own order.
 export const TABS: DocKey[] = ["home", "education", "experience", "publications", "leadership", "contact", "site"];
@@ -43,6 +35,7 @@ const SITE_PARTS: { title: string; about: string; keys: string[] }[] = [
   { title: "Contact details", about: "Emails, location, LinkedIn and other profiles", keys: ["emails", "location", "links"] },
   { title: "CV", about: "The PDF people download", keys: ["file", "cvLabel"] },
   { title: "Google results", about: "The title and description search engines show", keys: ["seoTitle", "seoText"] },
+  { title: "Small words", about: "Menu, buttons, links and messages used across the site", keys: WORD_FIELDS.map((f) => f.key) },
 ];
 
 const SHOWN: Field = { key: "shown", label: "Show on the website", kind: "switch" };
@@ -89,25 +82,7 @@ export default function ContentManager({ tab }: { tab: DocKey }) {
 
   return (
     <div>
-      <nav aria-label="Pages" className="-mx-5 overflow-x-auto px-5 [scrollbar-width:none] lg:mx-0 lg:px-0">
-        <ul className="flex w-max gap-2 py-1">
-          {TABS.map((t) => (
-            <li key={t}>
-              <a
-                href={`#content/${t}`}
-                aria-current={tab === t ? "page" : undefined}
-                // Brings the current tab into view on a phone.
-                ref={tab === t ? (el) => el?.scrollIntoView({ inline: "center", block: "nearest" }) : undefined}
-                className={`flex min-h-11 items-center rounded-full border px-5 text-[15px] transition-colors focus-visible:outline-2 focus-visible:outline-brand ${
-                  tab === t ? "border-brand bg-brand-soft font-medium text-brand-deep" : "border-line bg-snow text-text2 hover:border-brand"
-                }`}
-              >
-                {tabName(content, t)}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <Tabs label="Pages" current={tab} items={TABS.map((t) => ({ id: t, label: tabName(content, t), href: `#content/${t}` }))} />
       <PageEditor key={tab} tab={tab} content={content} save={save} />
     </div>
   );
@@ -119,6 +94,7 @@ function PageEditor({ tab, content, save }: { tab: DocKey; content: Content; sav
   const [moving, setMoving] = useState(false);
 
   const sections = tab === "site" ? [] : content[tab].sections;
+  const lists = ENTRY_KINDS.filter((k) => k.page === tab);
   const withSections = (next: Block[]) => ({ ...content[tab], sections: next }) as Content[DocKey];
 
   async function move(i: number, to: number) {
@@ -223,18 +199,53 @@ function PageEditor({ tab, content, save }: { tab: DocKey; content: Content; sav
                   setSheet({
                     kind: "fields",
                     title: "Page heading",
-                    fields: tab === "contact" ? CONTACT_FIELDS : PAGE_FIELDS,
+                    fields: headingFields(tab),
                     value: content[tab],
                     save: (v) => ({ ...content[tab], ...v }) as Content[DocKey],
                   })
                 }
               />
             )}
+            {tab === "contact" && (
+              <div className="border-t border-line">
+                <Row
+                  title="Message form"
+                  about="The fields, the buttons and what people see after sending"
+                  onClick={() =>
+                    setSheet({
+                      kind: "fields",
+                      title: "Message form",
+                      fields: FORM_FIELDS,
+                      value: content.contact,
+                      save: (v) => ({ ...content.contact, ...v }) as Content[DocKey],
+                    })
+                  }
+                />
+              </div>
+            )}
           </div>
         )}
       </div>
 
-      {tab in ENTRY_SECTION && <Entries section={ENTRY_SECTION[tab as EntryPage]} />}
+      {lists.length > 0 && (
+        <section>
+          <h2 className="text-lg font-bold">Lists on this page</h2>
+          <ul className={`${panel} mt-4 divide-y divide-line overflow-hidden`}>
+            {lists.map((k) => (
+              <li key={k.section}>
+                <a
+                  href={`#entries/${k.section}`}
+                  className="flex min-h-14 items-center gap-4 px-5 py-3 transition-colors hover:bg-wash focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand"
+                >
+                  <span className="min-w-0 flex-1 font-medium">{k.name}</span>
+                  <span className="text-sm text-text2">Add or edit</span>
+                  <ChevronRight className="size-5 shrink-0 text-muted2" aria-hidden />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {tab !== "site" && (
         <section>
@@ -246,7 +257,7 @@ function PageEditor({ tab, content, save }: { tab: DocKey; content: Content; sav
             </Button>
           </div>
           {sections.length === 0 ? (
-            <p className={`${panel} mt-4 p-8 text-center text-text2`}>Add photos, projects, skills or text to this page.</p>
+            <p className={`${panel} mt-4 p-8 text-center text-text2`}>Add photos, cards, skills or text to this page.</p>
           ) : (
             <ul className={`${panel} mt-4 divide-y divide-line overflow-hidden`}>
               {sections.map((b, i) => (

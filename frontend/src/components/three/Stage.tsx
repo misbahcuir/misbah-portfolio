@@ -224,7 +224,7 @@ export default function Stage({ build, name, dark = false }: { build: Build; nam
         type="button"
         onClick={() => setPaused((p) => !p)}
         aria-label={paused ? "Play the animation" : "Pause the animation"}
-        className={`absolute bottom-4 right-5 z-10 grid size-11 cursor-pointer place-items-center rounded-full border transition-colors focus-visible:outline-2 motion-reduce:hidden sm:right-8 ${
+        className={`absolute bottom-[var(--pause-y,1rem)] left-[var(--pause-x,1.25rem)] z-10 grid size-11 cursor-pointer place-items-center rounded-full border transition-colors focus-visible:outline-2 motion-reduce:hidden lg:left-auto lg:right-[var(--pause-x,2rem)] ${
           dark
             ? "border-white/30 text-white hover:bg-white/10 focus-visible:outline-white"
             : "border-line bg-snow/90 text-ink2 hover:border-brand hover:text-brand focus-visible:outline-brand"

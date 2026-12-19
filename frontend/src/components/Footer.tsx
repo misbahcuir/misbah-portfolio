@@ -10,12 +10,12 @@ export default function Footer({ site, nav }: { site: Site; nav: NavItem[] }) {
 
   return (
     <footer className="bg-wash">
-      <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8">
+      <div className="mx-auto max-w-7xl px-5 pb-28 pt-12 sm:px-8 lg:pb-12">
         <div className="flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div>
-            <p className="text-2xl font-bold tracking-tight text-ink2">
+            <Link href="/" className="inline-flex min-h-11 title-face items-center text-2xl font-bold text-ink2 hover:text-brand-deep">
               {site.name}
-            </p>
+            </Link>
             <p className="mt-1 text-text2">
               {site.tagline}
             </p>

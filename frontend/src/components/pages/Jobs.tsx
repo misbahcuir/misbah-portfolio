@@ -1,10 +1,11 @@
 import type { Entry } from "@/data/cv";
+import type { Words } from "@/lib/content";
 import { Bullets, Chips, Empty, More, Photo } from "./parts";
 import Route from "./Route";
 
 /** Positions along a route that fills in as you scroll; the role stays in view beside what was done. */
-export default function Jobs({ entries }: { entries: Entry[] }) {
-  if (!entries.length) return <Empty />;
+export default function Jobs({ entries, words }: { entries: Entry[]; words: Words }) {
+  if (!entries.length) return <Empty>{words.emptyText}</Empty>;
   return (
     <Route>
       <ol className="space-y-16 sm:space-y-24">
@@ -17,7 +18,7 @@ export default function Jobs({ entries }: { entries: Entry[] }) {
             <div className="lg:col-span-5">
               <div className="lg:sticky lg:top-28">
                 <p className="font-medium text-brand-deep">{e.period}</p>
-                <h2 className="mt-2 text-balance text-3xl font-bold leading-[1.08] tracking-[-0.025em] text-ink2 sm:text-5xl">{e.title}</h2>
+                <h2 className="mt-2 text-balance text-[1.75rem] font-bold leading-[1.12] text-ink2 sm:text-4xl">{e.title}</h2>
                 <p className="mt-4 text-lg font-medium text-ink2">{e.org}</p>
                 {e.place && <p className="mt-0.5 text-text2">{e.place}</p>}
                 {e.note && <p className="mt-0.5 text-text2">{e.note}</p>}
@@ -28,7 +29,7 @@ export default function Jobs({ entries }: { entries: Entry[] }) {
               <div className="text-lg [&>ul:first-child]:mt-0">
                 <Bullets items={e.bullets} />
                 <Chips items={e.tags} />
-                <More href={e.link} />
+                <More href={e.link}>{words.moreLabel}</More>
               </div>
             </div>
           </li>

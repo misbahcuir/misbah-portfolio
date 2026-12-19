@@ -1,10 +1,11 @@
 import { Tilt3D } from "@/components/home/Scroll3D";
 import type { Entry } from "@/data/cv";
+import type { Words } from "@/lib/content";
 import { Bullets, Chips, Empty, More, Photo } from "./parts";
 
 /** The first role leads on a dark panel across the page; the others follow, photo beside text where there is one. */
-export default function Roles({ entries }: { entries: Entry[] }) {
-  if (!entries.length) return <Empty />;
+export default function Roles({ entries, words }: { entries: Entry[]; words: Words }) {
+  if (!entries.length) return <Empty>{words.emptyText}</Empty>;
   const [first, ...rest] = entries;
   return (
     <div className="space-y-6">
@@ -14,7 +15,7 @@ export default function Roles({ entries }: { entries: Entry[] }) {
           <div className="grid gap-x-14 gap-y-2 p-7 sm:p-10 lg:grid-cols-12 lg:p-14">
             <div className="lg:col-span-5">
               <p className="text-white/85">{first.period}</p>
-              <h2 className="mt-2 text-balance text-4xl font-bold leading-[1.05] tracking-[-0.03em] sm:text-6xl">{first.title}</h2>
+              <h2 className="mt-2 text-balance text-3xl font-bold leading-[1.1] sm:text-5xl">{first.title}</h2>
               <p className="mt-5 text-lg font-medium">{first.org}</p>
               {first.place && <p className="text-white/80">{first.place}</p>}
               {first.note && <p className="text-white/80">{first.note}</p>}
@@ -22,7 +23,7 @@ export default function Roles({ entries }: { entries: Entry[] }) {
             <div className="text-lg lg:col-span-7 lg:[&>ul:first-child]:mt-1">
               <Bullets items={first.bullets} dark />
               <Chips items={first.tags} dark />
-              <More href={first.link} dark />
+              <More href={first.link} dark>{words.moreLabel}</More>
             </div>
           </div>
         </article>
@@ -31,7 +32,7 @@ export default function Roles({ entries }: { entries: Entry[] }) {
         const about = (
           <>
             <p className="font-medium text-brand-deep">{e.period}</p>
-            <h2 className="mt-2 text-balance text-2xl font-bold leading-tight tracking-[-0.02em] text-ink2 sm:text-4xl">{e.title}</h2>
+            <h2 className="mt-2 text-balance text-[1.375rem] font-bold leading-tight text-ink2 sm:text-3xl">{e.title}</h2>
             <p className="mt-4 text-lg font-medium text-ink2">{e.org}</p>
             {e.place && <p className="text-text2">{e.place}</p>}
             {e.note && <p className="text-text2">{e.note}</p>}
@@ -41,7 +42,7 @@ export default function Roles({ entries }: { entries: Entry[] }) {
           <>
             <Bullets items={e.bullets} />
             <Chips items={e.tags} />
-            <More href={e.link} />
+            <More href={e.link}>{words.moreLabel}</More>
           </>
         );
         return (

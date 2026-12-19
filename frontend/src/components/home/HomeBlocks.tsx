@@ -1,14 +1,15 @@
 import { ArrowRight, ArrowUpRight, Download, FileText, Mail } from "lucide-react";
 import Image from "next/image";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Tilt3D } from "@/components/home/Scroll3D";
 import Seats from "@/components/home/Seats";
+import { PIECES } from "@/components/pieces";
 import SmartLink from "@/components/SmartLink";
 import { Table } from "@/components/three/scenes";
 import type { Block, BlockOf, Content } from "@/lib/content";
 
 const container = "mx-auto w-full max-w-7xl px-5 sm:px-8";
-const h2 = "text-3xl font-bold leading-[1.1] tracking-[-0.02em] text-ink2 sm:text-4xl lg:text-5xl";
+export const h2 = "text-balance text-[1.75rem] font-bold leading-[1.15] text-ink2 sm:text-4xl lg:text-[2.75rem]";
 const textLink =
   "inline-flex min-h-11 items-center gap-2 font-medium text-brand hover:text-brand-deep focus-visible:outline-2 focus-visible:outline-brand";
 const chip = "rounded-full border border-line bg-snow px-4 py-1.5 text-[15px] text-ink2";
@@ -25,7 +26,7 @@ export function Chapter({ wash, block, children }: { wash: boolean; block: Block
   return (
     <section
       id={block.id}
-      className={`scroll-mt-18 overflow-hidden py-16 sm:py-24 ${wash ? "bg-wash" : "bg-snow"}`}
+      className={`overflow-clip py-16 sm:py-24 lg:py-28 ${wash ? "bg-wash" : "bg-snow"}`}
       aria-labelledby={`${block.id}-label`}
     >
       <div className={container}>
@@ -56,48 +57,75 @@ export function Chapter({ wash, block, children }: { wash: boolean; block: Block
 
 function About({ b, cv }: { b: BlockOf<"about">; cv?: { file: string; label: string } }) {
   return (
-    <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">
-      <div className="relative isolate aspect-square overflow-hidden rounded-3xl bg-[linear-gradient(180deg,var(--brand-deep),var(--brand)_45%,color-mix(in_oklab,var(--brand)_45%,white))] lg:col-span-5 lg:aspect-auto lg:min-h-[32rem]">
-        <Seats className="absolute left-1/2 top-[48%] -z-10 size-[165%] -translate-x-1/2 -translate-y-1/2 text-white lg:size-[58rem]" />
-        <Image
-          src={b.image || "/profile-hero.png"}
-          alt="Portrait"
-          fill
-          unoptimized={!!b.image}
-          sizes="(min-width: 1024px) 40vw, 100vw"
-          className={b.image ? "object-cover" : "object-contain object-bottom pt-8"}
-        />
-      </div>
-      <div className="lg:col-span-7 lg:self-center">
-        <h2 id={`${b.id}-label`} className={h2}>
-          {b.label}
-        </h2>
-        <div className="mt-6 space-y-4 text-xl leading-relaxed text-text2">
-          {b.body.map((p, i) => (
-            <p key={i}>{p}</p>
-          ))}
+    <>
+      <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">
+        <div className="relative aspect-square overflow-hidden rounded-3xl border-[6px] border-brand bg-snow lg:col-span-5 lg:aspect-auto lg:min-h-[32rem]">
+          <Image
+            src={b.image || "/profile-hero.png"}
+            alt="Portrait"
+            fill
+            unoptimized={!!b.image}
+            sizes="(min-width: 1024px) 40vw, 100vw"
+            className={b.image ? "object-cover" : "object-contain object-bottom pt-8"}
+          />
         </div>
-        {b.facts.length > 0 && (
-          <dl className="mt-8 grid gap-x-10 sm:grid-cols-2">
-            {b.facts.map((f, i) => (
-              <div key={i} className="border-t border-line py-5">
-                <dt className="text-[15px] font-medium text-brand">{f.term}</dt>
-                <dd className="mt-1">
-                  <p className="text-balance text-lg font-bold leading-snug text-ink2">{f.value}</p>
-                  {f.detail && <p className="mt-0.5 text-[15px] leading-snug text-text2">{f.detail}</p>}
-                </dd>
-              </div>
+        <div className="lg:col-span-7 lg:self-center">
+          <h2 id={`${b.id}-label`} className="text-5xl font-bold leading-none text-ink2 sm:text-6xl">
+            {b.label}
+          </h2>
+          <div className="mt-7 space-y-5 text-xl leading-relaxed text-text2 lg:text-2xl lg:leading-relaxed">
+            {b.body.map((p, i) => (
+              <p key={i}>{p}</p>
             ))}
-          </dl>
-        )}
-        {cv?.file && (
-          <a href={cv.file} className={`${textLink} mt-3`}>
-            <Download className="size-4" aria-hidden />
-            {cv.label}
-          </a>
-        )}
+          </div>
+          {cv?.file && (
+            <a
+              href={cv.file}
+              className="btn-step mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-brand px-6 font-medium text-white hover:bg-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            >
+              <Download className="size-4" aria-hidden />
+              {cv.label}
+            </a>
+          )}
+        </div>
       </div>
-    </div>
+      <FactCards facts={b.facts} />
+    </>
+  );
+}
+
+const SHEETS = ["bg-brand-deep text-white", "border border-line bg-snow text-ink2", "bg-brand text-white", "bg-brand-soft text-ink2"];
+
+/** One large card per fact. Each slides over the one before it and leaves its top edge showing. */
+function FactCards({ facts }: { facts: BlockOf<"about">["facts"] }) {
+  if (!facts.length) return null;
+  return (
+    <ol className="mt-16 space-y-6 lg:mt-24 lg:space-y-10">
+      {facts.map((f, i) => {
+        const Piece = PIECES[i % PIECES.length];
+        const dark = i % 2 === 0;
+        return (
+          <li key={i} className="sticky top-[calc(1.25rem+var(--i)*0.9rem)] lg:top-[calc(6rem+var(--i)*1.25rem)]" style={{ "--i": Math.min(i, 5) } as CSSProperties}>
+            <Tilt3D>
+              <article
+                className={`relative isolate flex min-h-[21rem] flex-col justify-between gap-10 overflow-hidden rounded-3xl p-7 shadow-[0_-12px_40px_-18px_rgb(15_27_29/0.3)] sm:p-10 lg:min-h-[24rem] lg:p-14 ${SHEETS[i % SHEETS.length]}`}
+              >
+                <Piece
+                  aria-hidden
+                  strokeWidth={0.6}
+                  className={`absolute -bottom-10 -right-10 -z-10 size-56 sm:size-72 lg:-bottom-14 lg:right-6 lg:size-[26rem] ${dark ? "text-white/35" : "text-brand/45"}`}
+                />
+                <h3 className={`text-lg font-medium lg:text-xl ${dark ? "text-white" : "text-brand-deep"}`}>{f.term}</h3>
+                <div className="lg:max-w-[68%]">
+                  <p className="title-face text-balance break-words text-[clamp(1.75rem,4.2vw,3.75rem)] font-bold leading-[1.08]">{f.value}</p>
+                  {f.detail && <p className={`mt-4 max-w-xl text-lg leading-relaxed lg:text-xl ${dark ? "text-white/90" : "text-text2"}`}>{f.detail}</p>}
+                </div>
+              </article>
+            </Tilt3D>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 
@@ -111,7 +139,7 @@ function Feature({ b }: { b: BlockOf<"feature"> }) {
         {b.questions.length > 0 && (
           <ul className="mt-8 divide-y divide-line border-y border-line">
             {b.questions.map((q, i) => (
-              <li key={i} className="py-4 font-medium text-ink2">
+              <li key={i} className="title-face py-4 text-base font-medium leading-relaxed text-ink2">
                 {q}
               </li>
             ))}
@@ -142,7 +170,7 @@ function Papers({ b }: { b: BlockOf<"papers"> }) {
               </div>
             </div>
             <div className="min-w-0 lg:col-span-9">
-              <h3 className="break-words text-2xl font-bold leading-snug tracking-[-0.01em] text-ink2 group-hover:text-brand-deep sm:text-3xl">
+              <h3 className="break-words text-xl font-bold leading-snug text-ink2 group-hover:text-brand-deep sm:text-2xl">
                 {it.title}
               </h3>
               {it.authors && <p className="mt-4 text-text2">{it.authors}</p>}
@@ -186,7 +214,7 @@ function Highlight({ b }: { b: BlockOf<"highlight"> }) {
         <div className="grid gap-10 p-7 sm:p-10 lg:grid-cols-12 lg:p-14">
           <div className={b.figures.length ? "lg:col-span-7" : "pb-40 sm:pb-24 lg:col-span-7 lg:min-h-72 lg:pb-0"}>
             {b.when && <p className="mb-2 text-white/80">{b.when}</p>}
-            <h3 className="text-balance text-4xl font-bold leading-[1.06] tracking-[-0.03em] sm:text-5xl lg:text-6xl">{b.title}</h3>
+            <h3 className="text-balance text-3xl font-bold leading-[1.1] sm:text-4xl lg:text-5xl">{b.title}</h3>
             {b.event && <p className="mt-3 text-lg text-white/90">{b.event}</p>}
             {b.line && <p className="mt-6 max-w-lg whitespace-pre-line text-lg leading-relaxed text-white/85">{b.line}</p>}
           </div>
@@ -206,21 +234,32 @@ function Highlight({ b }: { b: BlockOf<"highlight"> }) {
   );
 }
 
+/** Groups as the squares of a chessboard: two across on wider screens, one under the other on phones. */
 function Groups({ b }: { b: BlockOf<"groups"> }) {
   return (
-    <dl className="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
-      {b.groups.map((g, i) => (
-        <div key={i} className="border-t-2 border-brand pt-5">
-          <dt className="text-balance text-xl font-bold leading-snug tracking-[-0.01em] text-ink2">{g.title}</dt>
-          <dd>
-            <ul className="mt-4 space-y-2.5 text-text2">
-              {g.items.map((s, j) => (
-                <li key={j}>{s}</li>
-              ))}
-            </ul>
-          </dd>
-        </div>
-      ))}
+    <dl className="grid overflow-hidden rounded-3xl border border-line sm:grid-cols-2">
+      {b.groups.map((g, i) => {
+        const Piece = PIECES[i % PIECES.length];
+        const phone = i % 2 === 0 ? "max-sm:bg-brand-deep max-sm:text-white" : "max-sm:bg-snow max-sm:text-ink2";
+        const wide = (Math.floor(i / 2) + i) % 2 === 0 ? "sm:bg-brand-deep sm:text-white" : "sm:bg-snow sm:text-ink2";
+        return (
+          <div key={i} className={`p-7 sm:last:odd:col-span-2 lg:p-12 ${phone} ${wide}`}>
+            <dt className="title-face flex items-center justify-between gap-4 text-[1.375rem] font-bold leading-tight lg:text-[1.75rem]">
+              {g.title}
+              <Piece aria-hidden strokeWidth={1.25} className="size-10 shrink-0 lg:size-12" />
+            </dt>
+            <dd>
+              <ul className="mt-6 flex flex-wrap gap-2">
+                {g.items.map((s, j) => (
+                  <li key={j} className="rounded-full border border-current/30 px-4 py-1.5 text-[15px] lg:text-base">
+                    {s}
+                  </li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        );
+      })}
     </dl>
   );
 }
@@ -305,10 +344,10 @@ function Text({ b }: { b: BlockOf<"text"> }) {
 
 function Contact({ b, wash, content }: { b: BlockOf<"contact">; wash: boolean; content: Content }) {
   return (
-    <section id={b.id} className={`scroll-mt-18 ${wash ? "bg-wash" : "bg-snow"}`} aria-labelledby={`${b.id}-title`}>
-      <div className={`${container} grid items-end gap-10 py-16 sm:py-24 lg:grid-cols-12`}>
+    <section id={b.id} className={`${wash ? "bg-wash" : "bg-snow"}`} aria-labelledby={`${b.id}-title`}>
+      <div className={`${container} grid items-end gap-10 py-16 sm:py-24 lg:grid-cols-12 lg:py-28`}>
         <div className="lg:col-span-7">
-          <h2 id={`${b.id}-title`} className="text-balance break-words text-[clamp(3rem,8vw,7rem)] font-bold leading-none tracking-[-0.045em] text-ink2">
+          <h2 id={`${b.id}-title`} className="text-balance break-words text-[clamp(2.5rem,6vw,5.5rem)] font-bold leading-none text-ink2">
             {b.label}
           </h2>
           {b.line && <p className="mt-6 max-w-md text-xl leading-snug text-text2">{b.line}</p>}
@@ -383,7 +422,7 @@ export default function HomeBlocks({ content }: { content: Content }) {
         <Contact key={b.id} b={b} wash={i % 2 === 1} content={content} />
       ) : (
         <Chapter key={b.id} wash={i % 2 === 1} block={b}>
-          {inner(b, { file: content.site.file, label: "Download CV" })}
+          {inner(b, { file: content.site.file, label: content.site.cvButton })}
         </Chapter>
       ),
     );

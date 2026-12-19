@@ -39,7 +39,7 @@ export function Chips({ items, dark = false }: { items?: string[]; dark?: boolea
   );
 }
 
-export function More({ href, dark = false, children = "Learn more" }: { href?: string | null; dark?: boolean; children?: ReactNode }) {
+export function More({ href, dark = false, children }: { href?: string | null; dark?: boolean; children: ReactNode }) {
   if (!href) return null;
   return (
     <SmartLink
@@ -53,7 +53,7 @@ export function More({ href, dark = false, children = "Learn more" }: { href?: s
   );
 }
 
-export const Empty = () => <p className="py-10 text-center text-text2">Nothing here yet.</p>;
+export const Empty = ({ children }: { children: ReactNode }) => <p className="py-10 text-center text-text2">{children}</p>;
 
 /** Sections added to an inner page in the dashboard. They look the same as on the home page. */
 export function ExtraSections({ blocks }: { blocks: Block[] }) {
@@ -82,8 +82,8 @@ export function NextPage({ content, href }: { content: Content; href: string }) 
     >
       <span className={`${container} flex items-center justify-between gap-6 py-14 sm:py-20`}>
         <span>
-          <span className="block text-white/85">Next</span>
-          <span className="mt-1 block text-[clamp(2.75rem,9vw,7.5rem)] font-bold leading-none tracking-[-0.04em]">{next.label}</span>
+          <span className="block text-white/85">{content.site.nextLabel}</span>
+          <span className="title-face mt-1 block text-[clamp(2.25rem,8vw,6.5rem)] font-bold leading-none">{next.label}</span>
         </span>
         <ArrowRight className="size-12 shrink-0 transition-transform duration-200 group-hover:translate-x-2 motion-reduce:transition-none sm:size-20" strokeWidth={1.5} aria-hidden />
       </span>

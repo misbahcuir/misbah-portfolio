@@ -87,7 +87,7 @@ function build({ scene, color, pointer }: Ctx): Built {
     return [SET[i][2], SET[i][3]];
   };
   return {
-    size: [12, 7.8],
+    size: [11.4, 7.6],
     from: [5.5, 6, 8.6],
     frame: (t) => {
       const clock = Math.max(0, t - 2) / BEAT;

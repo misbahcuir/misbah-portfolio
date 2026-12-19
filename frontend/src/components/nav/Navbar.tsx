@@ -1,24 +1,17 @@
 "use client";
 
-import { ArrowRight, Menu, X } from "lucide-react";
+import { X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import type { NavItem } from "@/lib/content";
+import { PIECES } from "@/components/pieces";
+import type { NavItem, Words } from "@/lib/content";
 
-export default function Navbar({ name, pages, contact }: { name: string; pages: NavItem[]; contact: NavItem | null }) {
+export default function Navbar({ words, pages, contact }: { words: Words; pages: NavItem[]; contact: NavItem | null }) {
   const pathname = usePathname();
   // The menu is "open for" the page it was opened on, so navigating closes it automatically.
   const [openFor, setOpenFor] = useState<string | null>(null);
   const open = openFor === pathname;
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -43,28 +36,26 @@ export default function Navbar({ name, pages, contact }: { name: string; pages: 
   // The admin area has its own layout.
   if (pathname.startsWith("/admin")) return null;
 
-  const isActive = (href: string) => pathname.startsWith(href);
-  const menu = [{ href: "/", label: "Home" }, ...pages, ...(contact ? [contact] : [])];
+  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
+  const links = [{ href: "/", label: words.homeLabel }, ...pages];
+  const menu = [...links, ...(contact ? [contact] : [])];
 
   return (
-    <header
-      className={`sticky top-0 z-50 transition-shadow duration-200 ${open ? "bg-brand-deep lg:bg-snow" : "bg-snow"} ${
-        scrolled && !open ? "shadow-[0_1px_0_var(--site-line)]" : ""
-      }`}
-    >
-      <nav aria-label="Main" className="mx-auto flex h-18 max-w-7xl items-center justify-between gap-6 px-5 sm:px-8">
+    <header className="relative z-50">
+      {/* Desktop: a rounded bar that floats over the page. */}
+      <nav
+        aria-label="Main"
+        className="fixed inset-x-8 top-4 mx-auto hidden h-16 max-w-6xl items-center justify-between gap-6 rounded-full border border-line bg-snow pl-7 pr-2.5 shadow-[0_12px_32px_-14px_rgb(15_27_29/0.4)] lg:flex"
+      >
         <Link
           href="/"
-          onClick={() => setOpenFor(null)}
-          className={`text-lg font-bold tracking-tight focus-visible:outline-2 focus-visible:outline-offset-4 ${
-            open ? "text-white focus-visible:outline-white" : "text-ink2 focus-visible:outline-brand"
-          }`}
+          className="title-face text-xl font-bold text-ink2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
         >
-          {name}
+          {words.shortName}
         </Link>
 
-        <ul className="hidden items-center gap-1 lg:flex">
-          {pages.map((item) => (
+        <ul className="flex items-center gap-1">
+          {links.map((item) => (
             <li key={item.href}>
               <Link
                 href={item.href}
@@ -79,52 +70,74 @@ export default function Navbar({ name, pages, contact }: { name: string; pages: 
           ))}
         </ul>
 
-        <div className="flex items-center gap-3">
-          {contact && (
-            <Link
-              href={contact.href}
-              className={`${open ? "hidden" : "hidden sm:inline-flex"} min-h-11 items-center rounded-full bg-brand px-5 text-[15px] font-medium text-white transition-colors hover:bg-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand active:translate-y-px`}
-            >
-              {contact.label}
-            </Link>
-          )}
-          <button
-            type="button"
-            className={`grid size-12 place-items-center rounded-full border focus-visible:outline-2 lg:hidden ${
-              open ? "border-white/40 text-white focus-visible:outline-white" : "border-line text-ink2 focus-visible:outline-brand"
-            }`}
-            aria-expanded={open}
-            aria-controls="mobile-menu"
-            aria-label={open ? "Close menu" : "Open menu"}
-            onClick={() => setOpenFor(open ? null : pathname)}
+        {contact && (
+          <Link
+            href={contact.href}
+            className="inline-flex min-h-11 items-center rounded-full bg-brand px-5 text-[15px] font-medium text-white transition-colors hover:bg-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand active:translate-y-px"
           >
-            {open ? <X className="size-5" /> : <Menu className="size-5" />}
-          </button>
-        </div>
+            {contact.label}
+          </Link>
+        )}
       </nav>
 
-      {/* Phones and tablets: the menu fills the screen, its links spread from top to bottom. */}
+      {/* Phones and tablets: no bar, one button within reach of the thumb. It opens a menu that fills the screen. */}
+      <button
+        type="button"
+        className={`fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-5 z-50 flex h-14 items-center justify-center gap-3 rounded-full border border-white/50 bg-brand-deep text-base font-medium text-white shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand active:translate-y-px sm:right-8 lg:hidden ${
+          open ? "w-14" : "px-6"
+        }`}
+        aria-expanded={open}
+        aria-controls="mobile-menu"
+        aria-label={open ? "Close menu" : words.menuLabel}
+        onClick={() => setOpenFor(open ? null : pathname)}
+      >
+        {open ? (
+          <X className="size-6" aria-hidden />
+        ) : (
+          <>
+            {words.menuLabel}
+            <span aria-hidden className="grid size-4 grid-cols-2 overflow-hidden rounded-[3px]">
+              <i className="bg-white" />
+              <i className="bg-white/30" />
+              <i className="bg-white/30" />
+              <i className="bg-white" />
+            </span>
+          </>
+        )}
+      </button>
+
+      {/* The menu: rows coloured like a chessboard, opening out of the button. */}
       {open && (
-        <div
-          id="mobile-menu"
-          className="fixed inset-x-0 bottom-0 top-18 overflow-y-auto overscroll-contain bg-brand-deep text-white lg:hidden"
-        >
-          <ul className="mx-auto flex min-h-full max-w-7xl flex-col px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-2 sm:px-8">
+        <div id="mobile-menu" className="menu-open fixed inset-0 z-40 overflow-y-auto overscroll-contain bg-brand-deep lg:hidden">
+          <ul className="flex min-h-full flex-col">
             {menu.map((item, i) => {
-              const active = item.href === "/" ? pathname === "/" : isActive(item.href);
+              const active = isActive(item.href);
+              const Piece = PIECES[i % PIECES.length];
+              const dark = i % 2 === 0;
               return (
-                <li key={item.href} className="flex flex-1 border-b border-white/20 last:border-0">
+                <li key={item.href} className={`flex flex-1 ${dark ? "bg-brand-deep text-white" : "bg-snow text-ink2"}`}>
                   <Link
                     href={item.href}
                     onClick={() => setOpenFor(null)}
                     aria-current={active ? "page" : undefined}
-                    style={{ "--d": `${i * 0.05}s` } as React.CSSProperties}
-                    className={`enter flex min-h-16 w-full items-center justify-between gap-4 text-[clamp(2.25rem,min(13vw,8.5svh),5rem)] font-bold leading-none tracking-[-0.035em] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white ${
-                      active ? "underline decoration-2 underline-offset-[0.18em]" : ""
+                    className={`flex min-h-18 w-full items-center px-5 focus-visible:outline-2 focus-visible:-outline-offset-4 sm:px-8 ${
+                      dark ? "focus-visible:outline-white" : "focus-visible:outline-brand"
                     }`}
                   >
-                    {item.label}
-                    <ArrowRight className="size-7 shrink-0" aria-hidden />
+                    <span style={{ "--d": `${0.12 + i * 0.05}s` } as React.CSSProperties} className="enter flex items-center gap-4">
+                      <Piece
+                        aria-hidden
+                        strokeWidth={1.5}
+                        className={`size-[clamp(2.25rem,11vw,4rem)] shrink-0 ${dark ? "text-white" : "text-brand"} ${active ? "fill-current" : ""}`}
+                      />
+                      <span
+                        className={`title-face text-[clamp(2rem,min(11.5vw,7.5svh),4.5rem)] font-bold leading-none ${
+                          active ? "underline decoration-2 underline-offset-[0.18em]" : ""
+                        }`}
+                      >
+                        {item.label}
+                      </span>
+                    </span>
                   </Link>
                 </li>
               );
