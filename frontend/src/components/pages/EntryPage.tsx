@@ -4,8 +4,8 @@ import type { Entry } from "@/data/cv";
 import { PAGE_HREF, type Content, type EntryPage as Key, type Words } from "@/lib/content";
 import { getEntries, type Section } from "@/lib/entries";
 import { getContent } from "@/lib/getContent";
+import Activities from "./Activities";
 import Awards from "./Awards";
-import Certificates from "./Certificates";
 import Degrees from "./Degrees";
 import Jobs from "./Jobs";
 import PageHero from "./PageHero";
@@ -28,7 +28,7 @@ const PAGES: Record<Key, { section: Section; List: ComponentType<{ entries: Entr
   experience: { section: "experience", List: Jobs, hero: { scene: <Briefcase />, layout: "left" } },
   publications: { section: "publication", List: Papers, hero: { scene: <ResearchLayers />, dark: true } },
   leadership: { section: "leadership", List: Roles, hero: { scene: <Fleet />, layout: "wide" } },
-  courses: { section: "course", List: Certificates, hero: { scene: <Promotion /> } },
+  activities: { section: "course", List: Activities, hero: { scene: <Promotion /> } },
   recognition: { section: "award", List: Awards, hero: { scene: <Trophy />, layout: "left", dark: true } },
 };
 

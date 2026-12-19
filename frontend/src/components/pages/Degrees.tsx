@@ -3,7 +3,7 @@ import type { Entry } from "@/data/cv";
 import type { Words } from "@/lib/content";
 import { readDegree } from "@/lib/degree";
 import Courses from "./Courses";
-import { Bullets, Empty, More, Photo } from "./parts";
+import { Bullets, Empty, More, Photo } from "./cards";
 
 /** Degrees as sheets: on a large screen each one slides over the one before it and leaves its edge showing, unless one is too long for that. */
 export default function Degrees({ entries, words }: { entries: Entry[]; words: Words }) {

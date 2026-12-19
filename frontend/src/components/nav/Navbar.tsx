@@ -120,7 +120,7 @@ export default function Navbar({ words, pages, contact }: { words: Words; pages:
                     href={item.href}
                     onClick={() => setOpenFor(null)}
                     aria-current={active ? "page" : undefined}
-                    className={`flex min-h-18 w-full items-center px-5 focus-visible:outline-2 focus-visible:-outline-offset-4 sm:px-8 ${
+                    className={`flex min-h-14 w-full items-center px-5 focus-visible:outline-2 focus-visible:-outline-offset-4 sm:px-8 ${
                       dark ? "focus-visible:outline-white" : "focus-visible:outline-brand"
                     }`}
                   >
@@ -128,10 +128,10 @@ export default function Navbar({ words, pages, contact }: { words: Words; pages:
                       <Piece
                         aria-hidden
                         strokeWidth={1.5}
-                        className={`size-[clamp(2.25rem,11vw,4rem)] shrink-0 ${dark ? "text-white" : "text-brand"} ${active ? "fill-current" : ""}`}
+                        className={`size-[clamp(1.5rem,7vw,2.25rem)] shrink-0 ${dark ? "text-white" : "text-brand"} ${active ? "fill-current" : ""}`}
                       />
                       <span
-                        className={`text-[clamp(2.25rem,min(13vw,8.5svh),5rem)] font-bold leading-none tracking-[-0.035em] ${
+                        className={`font-[family-name:var(--font-titles,var(--font-code))] text-[clamp(1.375rem,min(6.6vw,4.4svh),2.25rem)] font-bold lowercase leading-none tracking-[-0.06em] ${
                           active ? "underline decoration-2 underline-offset-[0.18em]" : ""
                         }`}
                       >

@@ -1,6 +1,6 @@
 import type { Entry } from "@/data/cv";
 import type { Words } from "@/lib/content";
-import { Bullets, Chips, Empty, More, Photo } from "./parts";
+import { Bullets, Chips, Empty, More, Photo } from "./cards";
 import Route from "./Route";
 
 /** Positions along a route that fills in as you scroll; the role stays in view beside what was done. */

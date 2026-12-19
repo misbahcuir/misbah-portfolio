@@ -17,7 +17,7 @@ export const ENTRY_KINDS: { section: Section; name: string; one: string; page: E
   { section: "education", name: "Academia", one: "degree", page: "education" },
   { section: "experience", name: "Experience", one: "position", page: "experience" },
   { section: "leadership", name: "Leadership", one: "role", page: "leadership" },
-  { section: "course", name: "Courses", one: "course", page: "courses" },
+  { section: "course", name: "Activities", one: "activity", page: "activities" },
   { section: "award", name: "Recognition", one: "award", page: "recognition" },
 ];
 export const isSection = (v: string): v is Section => ENTRY_KINDS.some((k) => k.section === v);
@@ -30,13 +30,13 @@ const LABELS: Record<Section, { title: string; org: string; place: string; perio
   leadership: { title: "Role", org: "Organization", place: "Location", period: "Dates", note: "Note" },
   publication: { title: "Paper title", org: "Venue or journal", place: "Authors", period: "Date", note: "Type, such as Conference paper" },
   project: { title: "Project title", org: "Institution or partners", place: "", period: "Dates", note: "Status, such as In progress" },
-  course: { title: "Course or activity", org: "Platform or institution", place: "Place", period: "Date completed", note: "Note, such as a grade or number of hours" },
+  course: { title: "Name", org: "Organizer or institution", place: "Place, or Online", period: "Date", note: "Type, such as Conference, Seminar, Webinar or Course" },
   award: { title: "Award", org: "Organization that gave it", place: "Place", period: "Date", note: "Note, such as the level or prize" },
 };
 
 const ABOUT: Partial<Record<Section, string>> = {
   project: "About the project, one paragraph per line",
-  course: "What it covered, one point per line",
+  course: "What it was about, one point per line",
   award: "What it was for, one point per line",
 };
 

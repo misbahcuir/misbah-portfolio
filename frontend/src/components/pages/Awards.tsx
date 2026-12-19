@@ -2,7 +2,7 @@ import { Trophy } from "lucide-react";
 import { Tilt3D } from "@/components/home/Scroll3D";
 import type { Entry } from "@/data/cv";
 import type { Words } from "@/lib/content";
-import { Bullets, Chips, Empty, More, Photo } from "./parts";
+import { Bullets, Chips, Empty, More, Photo } from "./cards";
 
 const SHEETS = ["bg-brand-deep text-white", "bg-brand-soft text-ink2", "border border-line bg-snow text-ink2"];
 

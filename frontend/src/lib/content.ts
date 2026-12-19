@@ -209,6 +209,7 @@ export type Site = {
   name: string;
   tagline: string;
   emails: string[];
+  avatar: string;
   location: string;
   phone: string;
   links: Link[];
@@ -229,6 +230,7 @@ export type Words = {
   moreLabel: string;
   paperLabel: string;
   certificateLabel: string;
+  allLabel: string;
   thesisLabel: string;
   nextLabel: string;
   emptyText: string;
@@ -256,7 +258,7 @@ export type FormWords = {
 };
 export type ContactPage = Page & FormWords;
 /** The pages that show a list of entries, in the order of the menu. */
-export const ENTRY_PAGES = ["education", "experience", "publications", "leadership", "courses", "recognition"] as const;
+export const ENTRY_PAGES = ["education", "experience", "publications", "leadership", "activities", "recognition"] as const;
 export type EntryPage = (typeof ENTRY_PAGES)[number];
 export type Content = { site: Site; home: Home; contact: ContactPage; publications: ResearchPage } & Record<Exclude<EntryPage, "publications">, Page>;
 export type DocKey = keyof Content;
@@ -313,7 +315,8 @@ export const WORD_FIELDS: Field[] = [
   word("reachLabel", "Words above your profile icons in the footer"),
   word("moreLabel", "Link on a degree, position or role"),
   word("paperLabel", "Link on a paper"),
-  word("certificateLabel", "Link on a course"),
+  word("certificateLabel", "Link on an activity"),
+  word("allLabel", "Button that shows every activity", 20),
   word("thesisLabel", "Word above a thesis title"),
   word("nextLabel", "Word above the next page's name"),
   word("emptyText", "Text on a page with nothing added yet", 120),
@@ -324,6 +327,7 @@ export const WORD_FIELDS: Field[] = [
 export const SITE_FIELDS: Field[] = [
   { key: "name", label: "Your name", kind: "text", required: true, max: 60 },
   { key: "tagline", label: "Line under your name in the footer", kind: "text", max: 120 },
+  { ...image, key: "avatar", label: "Small picture at the bottom of every page" },
   { key: "emails", label: "Email addresses", kind: "list", add: "Add email" },
   { key: "location", label: "Location", kind: "text", max: 120 },
   { key: "phone", label: "Phone number", kind: "text", max: 30 },
@@ -349,7 +353,7 @@ export const PAGE_HREF: Record<EntryPage | "contact", string> = {
   experience: "/experience",
   publications: "/publications",
   leadership: "/leadership",
-  courses: "/courses",
+  activities: "/activities",
   recognition: "/recognition",
   contact: "/contact",
 };
@@ -364,6 +368,7 @@ export const DEFAULT_CONTENT: Content = {
     name: "Misbah Uddin",
     tagline: "International Relations graduate",
     emails: contact.emails,
+    avatar: "/avatar.jpg",
     location: contact.location,
     phone: contact.phone,
     links: contact.links,
@@ -382,6 +387,7 @@ export const DEFAULT_CONTENT: Content = {
     moreLabel: "Learn more",
     paperLabel: "Read the paper",
     certificateLabel: "See the certificate",
+    allLabel: "All",
     thesisLabel: "Thesis",
     nextLabel: "Next",
     emptyText: "Nothing here yet.",
@@ -564,10 +570,10 @@ export const DEFAULT_CONTENT: Content = {
     title: "Organizing, building, and communicating research",
     intro: "Conferences, student research communities, and public-facing analysis of global politics.",
   }),
-  courses: page({
-    label: "Courses",
-    title: "Courses and activities I have completed",
-    intro: "Training, workshops and extracurricular work outside my degrees.",
+  activities: page({
+    label: "Activities",
+    title: "Conferences, seminars and courses I have joined",
+    intro: "Conferences, seminars, webinars, sessions and courses that keep adding to what I know.",
   }),
   recognition: page({
     label: "Recognition",

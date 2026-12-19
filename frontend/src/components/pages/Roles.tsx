@@ -1,7 +1,7 @@
 import { Tilt3D } from "@/components/home/Scroll3D";
 import type { Entry } from "@/data/cv";
 import type { Words } from "@/lib/content";
-import { Bullets, Chips, Empty, More, Photo } from "./parts";
+import { Bullets, Chips, Empty, More, Photo } from "./cards";
 
 /** The first role leads on a dark panel across the page; the others follow, photo beside text where there is one. */
 export default function Roles({ entries, words }: { entries: Entry[]; words: Words }) {

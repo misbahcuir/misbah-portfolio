@@ -1,5 +1,5 @@
 import type { Course } from "@/lib/degree";
-import { Chips } from "./parts";
+import { Chips } from "./cards";
 
 /** Course names as tags, or a list with what each one covered once any has details. */
 export default function Courses({ items, dark }: { items: Course[]; dark: boolean }) {

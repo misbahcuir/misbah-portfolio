@@ -1,7 +1,7 @@
 import { Tilt3D } from "@/components/home/Scroll3D";
 import type { Entry } from "@/data/cv";
 import type { Words } from "@/lib/content";
-import { Bullets, Chips, Empty, More, Photo } from "./parts";
+import { Bullets, Chips, Empty, More, Photo } from "./cards";
 
 // Research fields: org = venue, place = authors, period = date, note = type.
 
