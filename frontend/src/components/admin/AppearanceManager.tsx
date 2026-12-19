@@ -139,7 +139,7 @@ export default function AppearanceManager() {
     try {
       await api("/api/admin/settings", { method: "PUT", body: JSON.stringify(toPayload(theme)) });
       setSaved(theme);
-      notify("Saved. Your website updates in a few seconds.");
+      notify("Saved. Your website shows it within a few minutes.");
     } catch (err) {
       setError(errorText(err, "Could not save"));
     } finally {

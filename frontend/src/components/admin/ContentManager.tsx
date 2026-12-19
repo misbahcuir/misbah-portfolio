@@ -299,7 +299,7 @@ function PageEditor({ tab, content, save }: { tab: DocKey; content: Content; sav
           onClose={() => setSheet(null)}
           onSave={async (v) => {
             await save(sheet.save(v));
-            done("Saved. Your website updates in a few seconds.");
+            done("Saved. Your website shows it within a few minutes.");
           }}
         />
       )}
@@ -314,7 +314,7 @@ function PageEditor({ tab, content, save }: { tab: DocKey; content: Content; sav
           onDelete={sheet.isNew ? undefined : () => void remove(sheet.block)}
           onSave={async (v) => {
             await saveBlock(sheet.block, sheet.isNew, v);
-            done(sheet.isNew ? "Section added." : "Saved. Your website updates in a few seconds.");
+            done(sheet.isNew ? "Section added." : "Saved. Your website shows it within a few minutes.");
           }}
         />
       )}
