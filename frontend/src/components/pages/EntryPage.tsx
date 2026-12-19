@@ -1,6 +1,6 @@
 import { Suspense, type ComponentType } from "react";
 import { placesIn } from "@/components/three/districts";
-import { Books, Crystals, FieldMap, Hall } from "@/components/three/scenes";
+import { Books, FieldMap, Hall, Layers } from "@/components/three/scenes";
 import type { Entry } from "@/data/cv";
 import { PAGE_HREF, type EntryPage as Key } from "@/lib/content";
 import { getEntries, type Section } from "@/lib/entries";
@@ -24,7 +24,7 @@ async function WorkMap() {
 const PAGES: Record<Key, { section: Section; List: ComponentType<{ entries: Entry[] }>; hero: Pick<Parameters<typeof PageHero>[0], "scene" | "layout" | "dark"> }> = {
   education: { section: "education", List: Degrees, hero: { scene: <CourseBooks /> } },
   experience: { section: "experience", List: Jobs, hero: { scene: <WorkMap />, layout: "left" } },
-  publications: { section: "publication", List: Papers, hero: { scene: <Crystals />, dark: true } },
+  publications: { section: "publication", List: Papers, hero: { scene: <Layers />, dark: true } },
   leadership: { section: "leadership", List: Roles, hero: { scene: <Hall />, layout: "wide" } },
 };
 
@@ -43,7 +43,7 @@ function Skeleton() {
   );
 }
 
-/** Academia, Work, Research and Leadership: a 3D first screen, the entries, any extra sections, then the next page. */
+/** Academia, Experience, Research and Leadership: a 3D first screen, the entries, any extra sections, then the next page. */
 export default async function EntryPage({ page }: { page: Key }) {
   const content = await getContent();
   const { title, intro, sections } = content[page];

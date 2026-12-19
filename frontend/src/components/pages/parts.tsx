@@ -61,7 +61,7 @@ export function ExtraSections({ blocks }: { blocks: Block[] }) {
     .filter((b) => !b.hidden)
     .map((b, i) =>
       b.type === "contact" ? null : (
-        <Chapter key={b.id} n={i + 1} wash={i % 2 === 0} block={b}>
+        <Chapter key={b.id} wash={i % 2 === 0} block={b}>
           {inner(b)}
         </Chapter>
       ),

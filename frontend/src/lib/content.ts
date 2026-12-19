@@ -25,19 +25,30 @@ const image: Field = { key: "image", label: "Photo", kind: "image" };
 type Link = { label: string; link: string };
 type Base<T extends string> = { id: string; type: T; hidden: boolean; label: string };
 export type Block =
-  | (Base<"about"> & { body: string[]; facts: { term: string; value: string; detail: string }[]; image: string })
+  | (Base<"about"> & { body: string[]; facts: Fact[]; image: string })
   | (Base<"feature"> & { status: string; title: string; summary: string; questions: string[]; image: string })
   | (Base<"papers"> & { items: { title: string; kind: string; year: string; authors: string; venue: string; link: string }[]; linkLabel: string; link: string })
   | (Base<"highlight"> & { title: string; event: string; when: string; line: string; figures: { value: string; label: string }[]; image: string; linkLabel: string; link: string })
   | (Base<"groups"> & { groups: { title: string; items: string[] }[] })
   | (Base<"tags"> & { items: string[] })
-  | (Base<"cards"> & { items: { title: string; text: string; tags: string[]; image: string; link: string }[] })
+  | (Base<"cards"> & { items: { title: string; status: string; text: string; tags: string[]; image: string; link: string }[] })
   | (Base<"photos"> & { items: { caption: string; image: string }[] })
   | (Base<"text"> & { title: string; body: string[]; image: string; linkLabel: string; link: string })
-  | (Base<"contact"> & { line: string; emailLabel: string });
+  | (Base<"contact"> & { line: string; linkLabel: string });
 export type BlockType = Block["type"];
 export type BlockOf<T extends BlockType> = Extract<Block, { type: T }>;
 
+const facts: Field = {
+  key: "facts",
+  label: "Facts",
+  kind: "items",
+  add: "Add fact",
+  fields: [
+    { key: "term", label: "Name, such as Studying", kind: "text", max: 40 },
+    { key: "value", label: "Fact", kind: "text", max: 120 },
+    { key: "detail", label: "Detail", kind: "text", max: 160 },
+  ],
+};
 const linkLabel: Field = { key: "linkLabel", label: "Link text", kind: "text", max: 60 };
 
 /** homeOnly sections are drawn for the home page; the rest can be added to any page. */
@@ -74,6 +85,7 @@ export const BLOCKS: Record<BlockType, { name: string; about: string; homeOnly?:
         add: "Add project",
         fields: [
           { key: "title", label: "Title", kind: "text", required: true, max: 150 },
+          { key: "status", label: "Status, such as In progress", kind: "text", max: 60 },
           { key: "text", label: "Description", kind: "long" },
           { key: "tags", label: "Tags", kind: "list", add: "Add tag" },
           image,
@@ -111,23 +123,13 @@ export const BLOCKS: Record<BlockType, { name: string; about: string; homeOnly?:
     fields: [
       label,
       { key: "body", label: "Paragraphs", kind: "list", long: true, add: "Add paragraph" },
-      {
-        key: "facts",
-        label: "Facts",
-        kind: "items",
-        add: "Add fact",
-        fields: [
-          { key: "term", label: "Name, such as Studying", kind: "text", max: 40 },
-          { key: "value", label: "Fact", kind: "text", max: 120 },
-          { key: "detail", label: "Detail", kind: "text", max: 160 },
-        ],
-      },
+      facts,
       image,
     ],
   },
   feature: {
     name: "Current work",
-    about: "One big topic beside the moving globe",
+    about: "One big topic beside the 3D conference table",
     homeOnly: true,
     fields: [
       label,
@@ -135,7 +137,7 @@ export const BLOCKS: Record<BlockType, { name: string; about: string; homeOnly?:
       { key: "status", label: "Status", kind: "text", max: 60 },
       { key: "summary", label: "Summary", kind: "long" },
       { key: "questions", label: "Questions", kind: "list", long: true, add: "Add question" },
-      { ...image, hint: "Without a photo, the globe shows here." },
+      { ...image, hint: "Without a photo, the 3D table shows here." },
     ],
   },
   papers: {
@@ -163,15 +165,15 @@ export const BLOCKS: Record<BlockType, { name: string; about: string; homeOnly?:
     ],
   },
   highlight: {
-    name: "Leadership highlight",
-    about: "One role on a dark panel, with big numbers",
+    name: "Highlight",
+    about: "One role or initiative on a dark panel, with numbers if you like",
     homeOnly: true,
     fields: [
       label,
-      { key: "title", label: "Role", kind: "text", required: true, max: 160 },
-      { key: "event", label: "Event or organization", kind: "text", max: 200 },
+      { key: "title", label: "Title", kind: "text", required: true, max: 160 },
+      { key: "event", label: "Line under the title", kind: "text", max: 200 },
       { key: "when", label: "Date", kind: "text", max: 60 },
-      { key: "line", label: "What you did", kind: "long" },
+      { key: "line", label: "Description", kind: "long" },
       {
         key: "figures",
         label: "Numbers",
@@ -189,12 +191,12 @@ export const BLOCKS: Record<BlockType, { name: string; about: string; homeOnly?:
   },
   contact: {
     name: "Contact",
-    about: "Large moving words, your emails and the message form",
+    about: "Large words, your emails and a button to the contact page",
     homeOnly: true,
     fields: [
-      { ...label, label: "Large moving words" },
+      { ...label, label: "Large words" },
       { key: "line", label: "Sentence", kind: "text", max: 200 },
-      { key: "emailLabel", label: "Word above your emails", kind: "text", max: 40 },
+      { ...linkLabel, label: "Button text" },
     ],
   },
 };
@@ -212,7 +214,8 @@ export type Site = {
   seoTitle: string;
   seoText: string;
 };
-export type Hero = { name: string; line: string; cvLabel: string; roles: string[]; image: string };
+export type Fact = { term: string; value: string; detail: string };
+export type Hero = { name: string; line: string; linkLabel: string; link: string; cvLabel: string; facts: Fact[]; image: string };
 export type Home = { hero: Hero; sections: Block[] };
 export type Page = { label: string; title: string; intro: string; inMenu: boolean; sections: Block[] };
 export type ContactPage = Page & { formTitle: string; formText: string };
@@ -221,10 +224,12 @@ export type Content = { site: Site; home: Home; contact: ContactPage } & Record<
 export type DocKey = keyof Content;
 
 export const HERO_FIELDS: Field[] = [
-  { key: "name", label: "Large name", kind: "text", required: true, max: 12, hint: "One short word fits best." },
-  { key: "line", label: "Sentence in the white card", kind: "long" },
+  { key: "name", label: "Large name", kind: "text", required: true, max: 40 },
+  { key: "line", label: "Sentence under your name", kind: "long" },
+  { ...facts, label: "Where you are now", hint: "Shown in a row under your portrait. Two to four fit best." },
+  { ...linkLabel, label: "Main button text" },
+  { ...link, label: "Where the main button goes" },
   { key: "cvLabel", label: "CV button text", kind: "text", max: 40, hint: "Leave empty to hide the button. The PDF itself is under Site details." },
-  { key: "roles", label: "Topics", kind: "list", add: "Add topic" },
   { ...image, label: "Your portrait", hint: "A cut-out with a transparent background looks best. Without one, your original portrait shows." },
 ];
 
@@ -287,17 +292,24 @@ export const DEFAULT_CONTENT: Content = {
   },
   home: {
     hero: {
-      name: "misbah",
-      line: "Researching AI governance and tech policy.",
+      name: "Misbah Uddin",
+      line: "I research how artificial intelligence is governed across borders, and what that means for countries like Bangladesh.",
+      linkLabel: "See my research",
+      link: "/publications",
       cvLabel: "Download CV",
-      roles: ["Tech Policy", "AI Governance", "Geopolitics of AI"],
+      facts: [
+        { term: "Position", value: "Research Assistant", detail: "Hong Kong Research Center for Asian Studies, Bangladesh Center" },
+        { term: "Research", value: "AI governance and tech policy", detail: "Geopolitics of AI, critical minerals" },
+        { term: "Founder", value: "Initiative for Global AI Cooperation", detail: "" },
+        { term: "Studying", value: "M.S.S. in International Relations", detail: "University of Chittagong" },
+      ],
       image: "",
     },
     sections: [
       {
         id: "about",
         type: "about",
-        hidden: false,
+        hidden: true,
         label: "About",
         body: [
           "I am a postgraduate student in International Relations at the University of Chittagong and a Research Assistant at the Hong Kong Research Center for Asian Studies, Bangladesh Center.",
@@ -314,7 +326,7 @@ export const DEFAULT_CONTENT: Content = {
         id: "current",
         type: "feature",
         hidden: false,
-        label: "Current work",
+        label: "What I work on",
         title: "The geopolitics of artificial intelligence",
         status: "Research in progress",
         summary:
@@ -329,7 +341,7 @@ export const DEFAULT_CONTENT: Content = {
       {
         id: "research",
         type: "papers",
-        hidden: false,
+        hidden: true,
         label: "Research",
         items: [
           {
@@ -344,11 +356,25 @@ export const DEFAULT_CONTENT: Content = {
         linkLabel: "All research",
         link: "/publications",
       },
-      { id: "skills", type: "groups", hidden: false, label: "Skills", groups: skillGroups },
+      {
+        id: "initiative",
+        type: "highlight",
+        hidden: false,
+        label: "Founder",
+        title: "Initiative for Global AI Cooperation",
+        event: "",
+        when: "",
+        line: "An initiative I founded to support cooperation between countries on artificial intelligence.",
+        figures: [],
+        image: "",
+        linkLabel: "",
+        link: "",
+      },
+      { id: "skills", type: "groups", hidden: false, label: "Expertise and skills", groups: skillGroups },
       {
         id: "leadership",
         type: "highlight",
-        hidden: false,
+        hidden: true,
         label: "Leadership",
         title: "Executive Secretary",
         event: "1st RCASBC International Conference 2026",
@@ -369,7 +395,7 @@ export const DEFAULT_CONTENT: Content = {
         hidden: false,
         label: "Let's talk",
         line: "For research collaboration, conferences or tech policy conversations.",
-        emailLabel: "Email",
+        linkLabel: "Write a message",
       },
     ],
   },
@@ -381,15 +407,65 @@ export const DEFAULT_CONTENT: Content = {
     sections: [{ id: "interests", type: "tags", hidden: false, label: "Research interests", items: researchInterests }],
   }),
   experience: page({
-    label: "Work",
+    label: "Experience",
     title: "Research and fieldwork",
     intro: "From literature reviews and field surveys to election observation, work that turns evidence into insight.",
     sections: [{ id: "skills", type: "groups", hidden: false, label: "Skills", groups: skillGroups }],
   }),
   publications: page({
     label: "Research",
-    title: "Conference papers",
-    intro: "Research on critical minerals, the Global South, and the politics of the energy transition.",
+    title: "From critical minerals to the rules for AI",
+    intro: "My papers, projects and field research on who holds the materials, the technology and the rules.",
+    sections: [
+      {
+        id: "projects",
+        type: "cards",
+        hidden: false,
+        label: "Projects",
+        items: [
+          {
+            title: "The geopolitics of artificial intelligence",
+            status: "In progress",
+            text: "How AI is governed across borders, which states set the rules, and what the race for chips, data and compute means for smaller states.",
+            tags: ["AI governance", "Tech policy"],
+            image: "",
+            link: "",
+          },
+        ],
+      },
+      {
+        id: "field-research",
+        type: "cards",
+        hidden: false,
+        label: "Research experience",
+        items: [
+          {
+            title: "Hong Kong Research Center for Asian Studies, Bangladesh Center",
+            status: "June 2026 – Present",
+            text: "Literature reviews, proposals, data collection and analysis for the center's research.",
+            tags: ["University of Chittagong"],
+            image: "",
+            link: "",
+          },
+          {
+            title: "BRAC James P. Grant School of Public Health",
+            status: "Nov 2025 – Feb 2026",
+            text: "Interviews, focus groups and household surveys in Kishoreganj and Shunamganj for two research projects.",
+            tags: ["KoboToolbox", "Fieldwork"],
+            image: "",
+            link: "",
+          },
+          {
+            title: "Election observation with ANFREL",
+            status: "February 2026",
+            text: "Research, data collection and interpretation for international observers in Feni and Noakhali.",
+            tags: ["13th National Parliamentary Election"],
+            image: "",
+            link: "",
+          },
+        ],
+      },
+    ],
   }),
   leadership: page({
     label: "Leadership",

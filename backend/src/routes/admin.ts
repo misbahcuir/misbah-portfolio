@@ -204,7 +204,7 @@ router.delete("/projects/:id", async (req, res) => {
 
 // ---- CV entries (education, experience, leadership, publications) ----
 
-const lines = z.array(z.string().trim().min(1).max(1000)).max(30).default([]);
+const lines = z.array(z.string().trim().min(1).max(1000)).max(80).default([]);
 const entrySchema = z.object({
   section: z.enum(SECTIONS),
   title: z.string().trim().min(1).max(300),
@@ -213,7 +213,7 @@ const entrySchema = z.object({
   period: z.string().trim().max(100).default(""),
   note: z.string().trim().max(500).default(""),
   bullets: lines,
-  tags: z.array(z.string().trim().min(1).max(80)).max(30).default([]),
+  tags: z.array(z.string().trim().min(1).max(120)).max(60).default([]),
   link: optionalUrl,
 });
 

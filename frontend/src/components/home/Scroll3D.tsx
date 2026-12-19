@@ -26,21 +26,3 @@ export function Tilt3D({ children, className = "", depth = 1 }: { children: Reac
     </div>
   );
 }
-
-/** A large section number that slides sideways at its own pace while the section passes. */
-export function DriftNumber({ n }: { n: string }) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const x = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [60, -60]);
-  return (
-    <motion.span
-      ref={ref}
-      aria-hidden
-      style={{ x }}
-      className="pointer-events-none block select-none text-[clamp(5rem,14vw,11rem)] font-bold leading-none tracking-[-0.06em] text-transparent opacity-25 [-webkit-text-stroke:1.5px_var(--brand)]"
-    >
-      {n}
-    </motion.span>
-  );
-}

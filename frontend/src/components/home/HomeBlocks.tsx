@@ -1,9 +1,9 @@
 import { ArrowRight, ArrowUpRight, FileText, Mail } from "lucide-react";
 import type { ReactNode } from "react";
-import ContactForm from "@/components/ContactForm";
-import GlobeLive from "@/components/home/GlobeLive";
-import { DriftNumber, Tilt3D } from "@/components/home/Scroll3D";
+import { Tilt3D } from "@/components/home/Scroll3D";
+import Seats from "@/components/home/Seats";
 import SmartLink from "@/components/SmartLink";
+import { Table } from "@/components/three/scenes";
 import type { Block, BlockOf, Content } from "@/lib/content";
 
 const container = "mx-auto w-full max-w-7xl px-5 sm:px-8";
@@ -17,28 +17,27 @@ function Photo({ src, alt, className }: { src: string; alt: string; className: s
   return <img src={src} alt={alt} loading="lazy" className={`object-cover ${className}`} />;
 }
 
-/** The frame every section shares: set like a numbered chapter, a big outlined number drifting behind the name. */
-export function Chapter({ n, wash = n % 2 === 0, block, children }: { n: number; wash?: boolean; block: Block; children: ReactNode }) {
-  const number = String(n).padStart(2, "0");
-  const more = "linkLabel" in block && block.type !== "text" && block.link && block.linkLabel ? block : null;
+/** The frame every section shares. The section's name is its heading, or sits small above a title of its own. */
+export function Chapter({ wash, block, children }: { wash: boolean; block: Block; children: ReactNode }) {
+  const more = "linkLabel" in block && block.type !== "text" && block.type !== "contact" && block.link && block.linkLabel ? block : null;
+  const titled = "title" in block && !!block.title;
   return (
     <section
       id={block.id}
-      className={`relative isolate scroll-mt-20 overflow-hidden py-20 sm:py-28 ${wash ? "bg-wash" : "bg-snow"}`}
+      className={`scroll-mt-20 overflow-hidden py-16 sm:py-24 ${wash ? "bg-wash" : "bg-snow"}`}
       aria-labelledby={`${block.id}-label`}
     >
       <div className={container}>
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <div className="relative min-w-0 flex-1">
-            <div className="absolute -top-10 right-0 -z-10 sm:-top-16">
-              <DriftNumber n={number} />
-            </div>
-            <p className="flex items-center gap-3 text-sm font-medium text-brand">
-              <span className="tabular-nums">{number}</span>
-              <span className="h-px w-10 bg-brand/40" aria-hidden />
-              <span id={`${block.id}-label`}>{block.label}</span>
+          {titled ? (
+            <p id={`${block.id}-label`} className="font-medium text-brand">
+              {block.label}
             </p>
-          </div>
+          ) : (
+            <h2 id={`${block.id}-label`} className={h2}>
+              {block.label}
+            </h2>
+          )}
           {more && (
             <SmartLink href={more.link} className={textLink}>
               {more.linkLabel}
@@ -46,7 +45,7 @@ export function Chapter({ n, wash = n % 2 === 0, block, children }: { n: number;
             </SmartLink>
           )}
         </div>
-        <div className="mt-8">{children}</div>
+        <div className={titled ? "mt-3" : "mt-8 sm:mt-10"}>{children}</div>
       </div>
     </section>
   );
@@ -89,33 +88,25 @@ function About({ b }: { b: BlockOf<"about"> }) {
 
 function Feature({ b }: { b: BlockOf<"feature"> }) {
   return (
-    <Tilt3D>
-      <article className="grid overflow-hidden rounded-3xl border border-line bg-snow lg:grid-cols-2">
-        <div className="flex flex-col p-7 sm:p-10">
-          {b.status && (
-            <p className="mb-5 inline-flex items-center gap-2 self-start rounded-full bg-brand-soft px-3 py-1 text-sm font-medium text-brand-deep">
-              <span className="size-1.5 rounded-full bg-brand motion-safe:animate-pulse" aria-hidden />
-              {b.status}
-            </p>
-          )}
-          <h2 className={h2}>{b.title}</h2>
-          {b.summary && <p className="mt-4 max-w-lg whitespace-pre-line text-text2">{b.summary}</p>}
-          {b.questions.length > 0 && (
-            <ol className="mt-8 space-y-3 border-t border-line pt-6">
-              {b.questions.map((q, i) => (
-                <li key={i} className="flex gap-4 text-ink2">
-                  <span className="text-sm font-medium leading-6 text-brand tabular-nums">Q{i + 1}</span>
-                  <span>{q}</span>
-                </li>
-              ))}
-            </ol>
-          )}
-        </div>
-        <div className="relative min-h-[320px] bg-[radial-gradient(circle_at_50%_45%,var(--brand-soft),var(--site-wash)_70%)] sm:min-h-[420px]">
-          {b.image ? <Photo src={b.image} alt={b.title} className="absolute inset-0 size-full" /> : <GlobeLive className="absolute inset-0" />}
-        </div>
-      </article>
-    </Tilt3D>
+    <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
+      <div className="lg:col-span-5">
+        <h2 className={h2}>{b.title}</h2>
+        {b.summary && <p className="mt-5 max-w-lg whitespace-pre-line text-lg leading-relaxed text-text2">{b.summary}</p>}
+        {b.status && <p className="mt-5 inline-flex rounded-full bg-brand-soft px-4 py-1.5 text-[15px] font-medium text-brand-deep">{b.status}</p>}
+        {b.questions.length > 0 && (
+          <ul className="mt-8 divide-y divide-line border-y border-line">
+            {b.questions.map((q, i) => (
+              <li key={i} className="py-4 font-medium text-ink2">
+                {q}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <div className="relative h-[24rem] sm:h-[32rem] lg:col-span-7 lg:-mt-10 lg:h-[36rem]">
+        {b.image ? <Photo src={b.image} alt={b.title} className="absolute inset-0 size-full rounded-3xl" /> : <Table />}
+      </div>
+    </div>
   );
 }
 
@@ -171,20 +162,24 @@ function Papers({ b }: { b: BlockOf<"papers"> }) {
 function Highlight({ b }: { b: BlockOf<"highlight"> }) {
   return (
     <Tilt3D>
-      <article className="overflow-hidden rounded-3xl bg-brand-deep text-white">
-        {b.image && <Photo src={b.image} alt={`${b.title}, ${b.event}`} className="aspect-[4/3] w-full sm:aspect-[21/9]" />}
-        <div className="grid gap-10 p-7 sm:p-10 lg:grid-cols-12">
-          <div className="lg:col-span-7">
-            <p className="text-sm text-white/75">{b.when}</p>
-            <h3 className="mt-2 text-3xl font-bold leading-tight tracking-[-0.02em] sm:text-4xl">{b.title}</h3>
-            <p className="mt-1 text-lg text-white/90">{b.event}</p>
-            {b.line && <p className="mt-6 max-w-md whitespace-pre-line text-white/80">{b.line}</p>}
+      <article className="relative isolate overflow-hidden rounded-3xl bg-brand-deep text-white">
+        {b.image ? (
+          <Photo src={b.image} alt={[b.title, b.event].filter(Boolean).join(", ")} className="aspect-[4/3] w-full sm:aspect-[21/9]" />
+        ) : (
+          <Seats className="absolute -right-16 bottom-0 -z-10 size-[26rem] translate-y-1/2 opacity-70 lg:-right-52 lg:size-[54rem]" />
+        )}
+        <div className="grid gap-10 p-7 sm:p-10 lg:grid-cols-12 lg:p-14">
+          <div className={b.figures.length ? "lg:col-span-7" : "pb-40 sm:pb-24 lg:col-span-7 lg:min-h-72 lg:pb-0"}>
+            {b.when && <p className="mb-2 text-white/80">{b.when}</p>}
+            <h3 className="text-balance text-4xl font-bold leading-[1.06] tracking-[-0.03em] sm:text-5xl lg:text-6xl">{b.title}</h3>
+            {b.event && <p className="mt-3 text-lg text-white/90">{b.event}</p>}
+            {b.line && <p className="mt-6 max-w-lg whitespace-pre-line text-lg leading-relaxed text-white/85">{b.line}</p>}
           </div>
           {b.figures.length > 0 && (
             <dl className="grid grid-cols-3 gap-4 self-end lg:col-span-5">
               {b.figures.map((f, i) => (
                 <div key={i} className="flex flex-col-reverse justify-end gap-1 border-t border-white/25 pt-4">
-                  <dt className="text-sm text-white/75">{f.label}</dt>
+                  <dt className="text-sm text-white/80">{f.label}</dt>
                   <dd className="text-3xl font-bold tracking-[-0.03em] tabular-nums sm:text-4xl">{f.value}</dd>
                 </div>
               ))}
@@ -198,22 +193,20 @@ function Highlight({ b }: { b: BlockOf<"highlight"> }) {
 
 function Groups({ b }: { b: BlockOf<"groups"> }) {
   return (
-    <Tilt3D>
-      <dl className="border-t border-line">
-        {b.groups.map((g, i) => (
-          <div key={i} className="grid gap-4 border-b border-line py-7 lg:grid-cols-12 lg:gap-10">
-            <dt className="text-xl font-bold tracking-[-0.01em] text-ink2 sm:text-2xl lg:col-span-4">{g.title}</dt>
-            <dd className="flex flex-wrap content-start gap-2 lg:col-span-8">
+    <dl className="grid gap-x-10 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+      {b.groups.map((g, i) => (
+        <div key={i} className="border-t-2 border-brand pt-5">
+          <dt className="text-balance text-xl font-bold leading-snug tracking-[-0.01em] text-ink2">{g.title}</dt>
+          <dd>
+            <ul className="mt-4 space-y-2.5 text-text2">
               {g.items.map((s, j) => (
-                <span key={j} className={chip}>
-                  {s}
-                </span>
+                <li key={j}>{s}</li>
               ))}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </Tilt3D>
+            </ul>
+          </dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -228,10 +221,11 @@ function Cards({ b }: { b: BlockOf<"cards"> }) {
           <>
             {it.image && <Photo src={it.image} alt="" className={`aspect-[4/3] w-full ${alone ? "lg:w-1/2" : ""}`} />}
             <div className="flex flex-1 flex-col p-6 sm:p-7">
-              <h3 className="flex items-start justify-between gap-4 text-xl font-bold leading-snug text-ink2 group-hover:text-brand-deep">
+              <h3 className={`flex items-start justify-between gap-4 text-xl font-bold leading-snug text-ink2 group-hover:text-brand-deep ${alone ? "sm:text-3xl" : ""}`}>
                 {it.title}
                 {it.link && <ArrowUpRight className="arrow-nudge size-5 shrink-0 text-brand" aria-hidden />}
               </h3>
+              {it.status && <p className="order-first mb-3 text-[15px] font-medium text-brand">{it.status}</p>}
               {it.text && <p className="mt-3 whitespace-pre-line text-text2">{it.text}</p>}
               {it.tags.length > 0 && <p className="mt-auto pt-5 text-sm text-muted2">{it.tags.join(", ")}</p>}
             </div>
@@ -294,46 +288,39 @@ function Text({ b }: { b: BlockOf<"text"> }) {
   );
 }
 
-function Contact({ b, content }: { b: BlockOf<"contact">; content: Content }) {
+function Contact({ b, wash, content }: { b: BlockOf<"contact">; wash: boolean; content: Content }) {
   return (
-    <section id={b.id} className="scroll-mt-20 overflow-hidden bg-snow pb-20 pt-14 sm:pb-24" aria-labelledby={`${b.id}-title`}>
-      <h2 id={`${b.id}-title`} className="sr-only">
-        {b.label}
-      </h2>
-      <div aria-hidden className="flex w-max select-none text-brand">
-        {[0, 1].map((half) => (
-          <div key={half} className="marquee-track flex shrink-0 items-center">
-            {Array.from({ length: 6 }, (_, i) => (
-              <span key={i} className="flex items-center whitespace-nowrap text-[clamp(3.5rem,10vw,8.5rem)] font-bold leading-[1.1] tracking-[-0.04em]">
-                {b.label}
-                <span className="mx-[0.35em] inline-block size-[0.18em] rounded-full bg-brand/40" />
-              </span>
-            ))}
-          </div>
-        ))}
-      </div>
-
-      <div className={`${container} mt-12 grid gap-10 lg:grid-cols-12`}>
-        <div className="lg:col-span-5">
-          <p className="max-w-sm text-xl font-medium leading-snug text-ink2 sm:text-2xl">{b.line}</p>
-          {content.site.emails.length > 0 && (
-            <>
-              <p className="mt-8 text-sm text-muted2">{b.emailLabel}</p>
-              <ul className="mt-1 space-y-1">
-                {content.site.emails.map((e) => (
-                  <li key={e}>
-                    <a href={`mailto:${e}`} className="inline-flex min-h-11 items-center gap-3 break-all text-lg text-ink2 hover:text-brand hover:underline">
-                      <Mail className="size-5 shrink-0 text-brand" aria-hidden />
-                      {e}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
+    <section id={b.id} className={`scroll-mt-20 ${wash ? "bg-wash" : "bg-snow"}`} aria-labelledby={`${b.id}-title`}>
+      <div className={`${container} grid items-end gap-10 py-16 sm:py-24 lg:grid-cols-12`}>
+        <div className="lg:col-span-7">
+          <h2 id={`${b.id}-title`} className="text-balance break-words text-[clamp(3rem,8vw,7rem)] font-bold leading-none tracking-[-0.045em] text-ink2">
+            {b.label}
+          </h2>
+          {b.line && <p className="mt-6 max-w-md text-xl leading-snug text-text2">{b.line}</p>}
         </div>
-        <div className="rounded-3xl border border-line bg-wash p-6 sm:p-8 lg:col-span-7">
-          <ContactForm title={content.contact.formTitle} text={content.contact.formText} />
+        <div className="lg:col-span-5">
+          <ul>
+            {content.site.emails.map((e) => (
+              <li key={e}>
+                <a
+                  href={`mailto:${e}`}
+                  className="inline-flex min-h-11 items-center gap-3 break-all text-lg text-ink2 hover:text-brand-deep hover:underline focus-visible:outline-2 focus-visible:outline-brand"
+                >
+                  <Mail className="size-5 shrink-0 text-brand" aria-hidden />
+                  {e}
+                </a>
+              </li>
+            ))}
+          </ul>
+          {b.linkLabel && (
+            <SmartLink
+              href="/contact"
+              className="btn-step mt-5 inline-flex min-h-12 items-center gap-2 rounded-full bg-brand px-6 font-medium text-white hover:bg-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+            >
+              {b.linkLabel}
+              <ArrowRight className="arrow-nudge size-4" aria-hidden />
+            </SmartLink>
+          )}
         </div>
       </div>
     </section>
@@ -372,16 +359,17 @@ export function inner(b: Exclude<Block, { type: "contact" }>) {
   }
 }
 
-/** The home page's sections, in the order set in the dashboard. They number themselves; Contact has no number. */
+/** The home page's sections, in the order set in the dashboard. */
 export default function HomeBlocks({ content }: { content: Content }) {
-  const shown = content.home.sections.filter((b) => !b.hidden);
-  return shown.map((b, i) => {
-    if (b.type === "contact") return <Contact key={b.id} b={b} content={content} />;
-    const n = shown.slice(0, i + 1).filter((x) => x.type !== "contact").length;
-    return (
-      <Chapter key={b.id} n={n} block={b}>
-        {inner(b)}
-      </Chapter>
+  return content.home.sections
+    .filter((b) => !b.hidden)
+    .map((b, i) =>
+      b.type === "contact" ? (
+        <Contact key={b.id} b={b} wash={i % 2 === 0} content={content} />
+      ) : (
+        <Chapter key={b.id} wash={i % 2 === 0} block={b}>
+          {inner(b)}
+        </Chapter>
+      ),
     );
-  });
 }

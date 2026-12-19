@@ -59,129 +59,33 @@ h3,
   }
 }
 
-/* Home: the animated world network behind the hero. */
-.world-net__dots {
+/* Home: the seats behind the portrait. A soft wave runs through the rows; lit seats change one at a time. */
+.seats path {
   fill: none;
-  stroke: #c9d8da;
-  stroke-width: 0.62;
+  stroke: currentColor;
+  stroke-width: 17;
   stroke-linecap: round;
 }
-.world-net__arc {
-  fill: none;
-  stroke: var(--brand);
-  stroke-opacity: 0.28;
-  stroke-width: 0.32;
+.seats__row {
+  stroke-opacity: 0.2;
+  animation: seats-wave 5s ease-in-out infinite;
 }
-.world-net__packet {
-  fill: none;
-  stroke: var(--brand);
-  stroke-width: 0.7;
-  stroke-linecap: round;
-  stroke-dasharray: 6 94;
-  stroke-dashoffset: 100;
-  animation: net-flow 4.5s linear infinite;
+.seats__lit {
+  stroke-opacity: 0.95;
+  animation: seats-lit linear infinite;
 }
-.world-net__node {
-  fill: var(--brand);
+@keyframes seats-wave {
+  50% {
+    stroke-opacity: 0.42;
+  }
 }
-.world-net__node--home {
-  fill: var(--brand-deep);
-}
-.world-net__pulse {
-  fill: var(--brand);
-  opacity: 0;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: net-pulse 3s ease-out infinite;
-}
-@keyframes net-flow {
+@keyframes seats-lit {
   to {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes net-pulse {
-  0% {
-    opacity: 0.35;
-    transform: scale(0.4);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.6);
+    stroke-dashoffset: var(--n);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .world-net__packet {
-    animation: none;
-    stroke-dashoffset: 0;
-    stroke-dasharray: none;
-    stroke-opacity: 0.5;
-  }
-  .world-net__pulse {
-    animation: none;
-  }
-}
-
-/* Pause buttons: stop every CSS loop inside their scope. */
-.is-paused,
-.is-paused * {
-  animation-play-state: paused !important;
-}
-
-/* Focus diagram: hairlines, and a comet of light running out from the core on a 3.2 s cycle. */
-.power-hub__line {
-  stroke: var(--site-line);
-  stroke-width: 1.5;
-  vector-effect: non-scaling-stroke;
-}
-.power-hub__pulse {
-  stroke: var(--brand);
-  stroke-width: 0.7;
-  stroke-linecap: round;
-  stroke-dasharray: 18 82;
-  stroke-dashoffset: 18;
-  opacity: 0;
-  animation: hub-pulse 3.2s linear infinite;
-}
-.power-hub__node {
-  animation: hub-node 3.2s linear infinite;
-}
-@keyframes hub-pulse {
-  0% {
-    stroke-dashoffset: 18;
-    opacity: 1;
-  }
-  45% {
-    stroke-dashoffset: -82;
-    opacity: 1;
-  }
-  46%,
-  100% {
-    stroke-dashoffset: -82;
-    opacity: 0;
-  }
-}
-@keyframes hub-node {
-  0%,
-  100% {
-    border-color: var(--site-line);
-  }
-  8% {
-    border-color: var(--brand);
-  }
-  30% {
-    border-color: var(--site-line);
-  }
-}
-/* On a phone and under reduced motion the diagram holds one still: every line lit. */
-@media (max-width: 639px), (prefers-reduced-motion: reduce) {
-  .power-hub__pulse {
-    animation: none;
-    opacity: 1;
-    stroke-dasharray: none;
-    stroke-width: 0.35;
-    stroke-opacity: 0.55;
-  }
-  .power-hub__node {
+  .seats path {
     animation: none;
   }
 }
@@ -243,21 +147,6 @@ h3,
   .btn-step,
   .arrow-nudge {
     transition: none;
-  }
-}
-
-/* Contact band: the title runs across the band like a ticker. */
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-.marquee-track {
-  animation: marquee 28s linear infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .marquee-track {
-    animation: none;
   }
 }
 
