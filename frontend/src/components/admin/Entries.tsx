@@ -8,6 +8,7 @@ import { fixLink, PAGE_HREF, type EntryPage } from "@/lib/content";
 import { readDegree, writeDegree, type Course } from "@/lib/degree";
 import type { Section } from "@/lib/entries";
 import { PHOTO_TYPES, preparePhoto } from "@/lib/photo";
+import RichText from "./RichText";
 import { Button, ErrorNote, Loading, Modal, btnSecondary, errorText, field, iconBtn, labelText, panel, useFeedback } from "./ui";
 
 /** The lists people add to, in the order of the "Add" screen. `page` is where each one shows. */
@@ -35,9 +36,9 @@ const LABELS: Record<Section, { title: string; org: string; place: string; perio
 };
 
 const ABOUT: Partial<Record<Section, string>> = {
-  project: "About the project, one paragraph per line",
-  course: "What it was about, one point per line",
-  award: "What it was for, one point per line",
+  project: "About the project",
+  course: "What it was about",
+  award: "What it was for",
 };
 
 export default function Entries({ section }: { section: Section }) {
@@ -307,10 +308,7 @@ function EntryEditor({
         {isDegree && (
           <>
             <div>
-              <label htmlFor="e-thesis" className={labelText}>
-                Thesis title
-              </label>
-              <textarea id="e-thesis" name="thesis" rows={2} maxLength={900} defaultValue={degree.thesis} className={field} />
+              <RichText id="e-thesis" name="thesis" label="Thesis title" oneLine max={900} value={degree.thesis} />
             </div>
             <CourseRows
               courses={courses}
@@ -320,20 +318,14 @@ function EntryEditor({
               }}
             />
             <div>
-              <label htmlFor="e-bullets" className={labelText}>
-                Anything else, one point per line
-              </label>
-              <textarea id="e-bullets" name="bullets" rows={3} defaultValue={degree.points.join("\n")} className={field} />
+              <RichText id="e-bullets" name="bullets" label="Anything else" value={degree.points.join("\n")} />
             </div>
           </>
         )}
         {!isPub && !isDegree && (
           <>
             <div>
-              <label htmlFor="e-bullets" className={labelText}>
-                {ABOUT[section] ?? "What you did, one point per line"}
-              </label>
-              <textarea id="e-bullets" name="bullets" rows={6} defaultValue={entry?.bullets?.join("\n")} className={field} />
+              <RichText id="e-bullets" name="bullets" label={ABOUT[section] ?? "What you did"} tall value={entry?.bullets?.join("\n") ?? ""} />
             </div>
             <div>
               <label htmlFor="e-tags" className={labelText}>
@@ -417,14 +409,15 @@ function CourseRows({ courses, onChange }: { courses: Course[]; onChange: (next:
                 onChange={(e) => set(i, { name: e.target.value })}
                 className={field}
               />
-              <textarea
-                aria-label={`Course ${i + 1} details`}
+              <RichText
+                id={`e-course-${i}`}
+                label={`Course ${i + 1} details`}
+                hideLabel
                 placeholder="What it covered (optional)"
-                rows={2}
-                maxLength={800}
+                oneLine
+                max={800}
                 value={c.detail}
-                onChange={(e) => set(i, { detail: e.target.value })}
-                className={field}
+                onChange={(detail) => set(i, { detail })}
               />
             </div>
             <button type="button" className={iconBtn} aria-label={`Remove ${c.name || `course ${i + 1}`}`} onClick={() => onChange(courses.filter((_, j) => j !== i))}>

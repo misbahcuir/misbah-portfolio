@@ -17,7 +17,7 @@ export default async function ContactPage() {
   const links = site.links.filter((l) => l.link);
   return (
     <main>
-      <PageHero title={contact.title} intro={contact.intro} scene={<Plane />}>
+      <PageHero title={contact.title} intro={contact.intro} scene={<Plane />} scrollLabel={site.scrollLabel}>
         <a
           href="#write"
           className="enter btn-step mt-8 inline-flex min-h-12 items-center rounded-full bg-brand px-6 font-medium text-white [--d:.3s] hover:bg-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"

@@ -1,6 +1,6 @@
 "use client";
 
-import { Heart, Mail, MapPin, Phone } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
@@ -41,12 +41,15 @@ export default function Footer({ site, nav }: { site: Site; nav: NavItem[] }) {
       <div className="mx-auto max-w-7xl px-5 pb-28 pt-12 sm:px-8 lg:pb-12 lg:pt-16">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           <div className="md:col-span-2 lg:col-span-4">
-            <Link href="/" className="inline-flex min-h-11 items-center text-2xl font-bold tracking-tight text-ink2 hover:text-brand-deep">
+            <Link href="/" className="inline-flex min-h-14 items-center gap-4 text-2xl font-bold tracking-tight text-ink2 hover:text-brand-deep">
+              {site.avatar && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={site.avatar} alt="" width={56} height={56} loading="lazy" className="size-14 rounded-full border-2 border-brand object-cover" />
+              )}
               {site.name}
             </Link>
-            <p className="mt-1 text-text2">{site.tagline}</p>
             {profiles.length > 0 && (
-              <div className="mt-6 flex flex-wrap items-center gap-3">
+              <div className="mt-5 flex flex-wrap items-center gap-3">
                 <p className="font-medium text-ink2">{site.reachLabel}</p>
                 {profiles.map((l) => (
                   <SmartLink
@@ -83,19 +86,6 @@ export default function Footer({ site, nav }: { site: Site; nav: NavItem[] }) {
               </li>
             )}
           </ul>
-        </div>
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6">
-          <p className="flex items-center gap-3 text-text2">
-            {site.avatar && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={site.avatar} alt="" width={40} height={40} loading="lazy" className="size-10 rounded-full object-cover" />
-            )}
-            <span>
-              {site.madeLabel}
-              <Heart aria-hidden className="heartbeat ml-1.5 inline size-4 fill-current align-[-0.12em] text-brand" />
-            </span>
-          </p>
-          <p className="text-sm text-muted2">&copy; {site.name}</p>
         </div>
       </div>
     </footer>

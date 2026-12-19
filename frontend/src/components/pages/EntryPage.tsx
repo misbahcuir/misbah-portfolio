@@ -1,5 +1,5 @@
 import { Suspense, type ComponentType } from "react";
-import { Books, Briefcase, Fleet, Layers, Promotion, Trophy } from "@/components/three/scenes";
+import { Books, Briefcase, Layers, March, Promotion, Trophy } from "@/components/three/scenes";
 import type { Entry } from "@/data/cv";
 import { PAGE_HREF, type Content, type EntryPage as Key, type Words } from "@/lib/content";
 import { getEntries, type Section } from "@/lib/entries";
@@ -27,7 +27,7 @@ const PAGES: Record<Key, { section: Section; List: ComponentType<{ entries: Entr
   education: { section: "education", List: Degrees, hero: { scene: <CourseBooks /> } },
   experience: { section: "experience", List: Jobs, hero: { scene: <Briefcase />, layout: "left" } },
   publications: { section: "publication", List: Papers, hero: { scene: <ResearchLayers />, dark: true } },
-  leadership: { section: "leadership", List: Roles, hero: { scene: <Fleet />, layout: "wide" } },
+  leadership: { section: "leadership", List: Roles, hero: { scene: <March /> } },
   activities: { section: "course", List: Activities, hero: { scene: <Promotion /> } },
   recognition: { section: "award", List: Awards, hero: { scene: <Trophy />, layout: "left", dark: true } },
 };
@@ -60,7 +60,7 @@ export default async function EntryPage({ page }: { page: Key }) {
   const { scene, ...hero } = PAGES[page].hero;
   return (
     <main>
-      <PageHero title={title} intro={intro} scene={<Suspense>{scene}</Suspense>} {...hero} />
+      <PageHero title={title} intro={intro} scrollLabel={content.site.scrollLabel} scene={<Suspense>{scene}</Suspense>} {...hero} />
       <div className={`${container} py-20 sm:py-28`}>
         {/* Fresh on every request, streamed in behind a skeleton. */}
         <Suspense fallback={<Skeleton />}>

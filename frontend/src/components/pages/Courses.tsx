@@ -1,3 +1,4 @@
+import { RichLine } from "@/components/Rich";
 import type { Course } from "@/lib/degree";
 import { Chips } from "./cards";
 
@@ -9,7 +10,7 @@ export default function Courses({ items, dark }: { items: Course[]; dark: boolea
       {items.map((c, i) => (
         <div key={i} className={`border-t py-4 ${dark ? "border-white/25" : "border-line"}`}>
           <dt className="font-bold leading-snug">{c.name}</dt>
-          {c.detail && <dd className={`mt-1 text-[15px] leading-relaxed ${dark ? "text-white/85" : "text-text2"}`}>{c.detail}</dd>}
+          {c.detail && <dd className={`mt-1 text-[15px] leading-relaxed ${dark ? "text-white/85" : "text-text2"}`}><RichLine text={c.detail} /></dd>}
         </div>
       ))}
     </dl>

@@ -5,6 +5,7 @@ import { useState, type FormEvent, type KeyboardEvent } from "react";
 import { upload } from "@/lib/api";
 import { fixLink, tidy, type Field, type Values } from "@/lib/content";
 import { PHOTO_TYPES, preparePhoto } from "@/lib/photo";
+import RichText from "./RichText";
 import { Button, ErrorNote, Modal, btnSecondary, errorText, field as input, iconBtn, labelText, useFeedback } from "./ui";
 
 /* One form for everything: it draws itself from the field lists in lib/content.ts. */
@@ -163,7 +164,7 @@ function OneField({ f, value, onChange, path, onUploading }: Common & { f: Field
           <Items f={f} value={value as Values[]} onChange={onChange} path={path} onUploading={onUploading} />
         ) : f.kind === "list" ? (
           f.long ? (
-            <Rows add={f.add} name={f.label} value={value as string[]} onChange={onChange} />
+            <Rows id={path} add={f.add} name={f.label} value={value as string[]} onChange={onChange} />
           ) : (
             <Chips add={f.add} name={f.label} value={value as string[]} onChange={onChange} />
           )
@@ -176,6 +177,14 @@ function OneField({ f, value, onChange, path, onUploading }: Common & { f: Field
   }
 
   const text = value as string;
+  if (f.kind === "long" && !f.plain) {
+    return (
+      <div>
+        <RichText id={path} label={f.label} value={text} onChange={onChange} describedBy={described} />
+        {hint}
+      </div>
+    );
+  }
   return (
     <div>
       <label htmlFor={path} className={labelText}>
@@ -231,19 +240,12 @@ function RowTools({ name, i, n, onMove, onRemove }: { name: string; i: number; n
 }
 
 /** Longer texts, such as paragraphs: one box each. */
-function Rows({ value, onChange, add, name }: { value: string[]; onChange: (v: string[]) => void; add: string; name: string }) {
+function Rows({ id, value, onChange, add, name }: { id: string; value: string[]; onChange: (v: string[]) => void; add: string; name: string }) {
   return (
     <div className="space-y-3">
       {value.map((t, i) => (
-        <div key={i} className="rounded-xl border border-line focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/25">
-          <textarea
-            aria-label={`${name}, ${i + 1}`}
-            rows={3}
-            maxLength={5000}
-            value={t}
-            onChange={(e) => onChange(value.map((x, j) => (j === i ? e.target.value : x)))}
-            className="block w-full rounded-t-xl bg-transparent px-4 pt-3 text-base outline-none [field-sizing:content]"
-          />
+        <div key={i}>
+          <RichText id={`${id}-${i}`} label={`${name}, ${i + 1}`} hideLabel value={t} onChange={(v) => onChange(value.map((x, j) => (j === i ? v : x)))} />
           <div className="flex justify-end px-1">
             <RowTools
               name={`${name}, ${i + 1}`}

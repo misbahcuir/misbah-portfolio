@@ -1,7 +1,7 @@
 import { Tilt3D } from "@/components/home/Scroll3D";
 import type { Entry } from "@/data/cv";
 import type { Words } from "@/lib/content";
-import { Bullets, Chips, Empty, More, Photo } from "./cards";
+import { Lines, Chips, Empty, More, Photo } from "./cards";
 
 // Research fields: org = venue, place = authors, period = date, note = type.
 
@@ -45,7 +45,7 @@ export default function Papers({ entries, words }: { entries: Entry[]; words: Wo
                 {e.place && <p className="mt-6 text-lg font-medium text-ink2">{e.place}</p>}
                 {e.org && <p className="mt-1 text-text2">{e.org}</p>}
                 <p className="mt-1 text-text2">{[e.note, e.period].filter(Boolean).join(", ")}</p>
-                <Bullets items={e.bullets} />
+                <Lines items={e.bullets} />
                 <Chips items={e.tags} />
                 <More href={e.link}>{words.paperLabel}</More>
               </div>

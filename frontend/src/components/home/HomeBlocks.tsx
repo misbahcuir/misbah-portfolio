@@ -4,7 +4,9 @@ import type { CSSProperties, ReactNode } from "react";
 import { Tilt3D } from "@/components/home/Scroll3D";
 import Seats from "@/components/home/Seats";
 import { PIECES } from "@/components/pieces";
+import { SidePhoto } from "@/components/pages/cards";
 import ProfileIcon from "@/components/ProfileIcon";
+import Rich, { RichLine } from "@/components/Rich";
 import SmartLink from "@/components/SmartLink";
 import { Table } from "@/components/three/scenes";
 import type { Block, BlockOf, Content } from "@/lib/content";
@@ -101,7 +103,7 @@ function About({ b, cv, profile }: { b: BlockOf<"about"> } & Extras) {
           </h2>
           <div className="mt-7 space-y-5 text-xl leading-relaxed text-text2 lg:text-2xl lg:leading-relaxed">
             {b.body.map((p, i) => (
-              <p key={i}>{p}</p>
+              <Rich key={i} text={p} />
             ))}
           </div>
           {(cv?.file || profile) && (
@@ -139,28 +141,36 @@ function FactCards({ facts }: { facts: BlockOf<"about">["facts"] }) {
           <li key={i} className="sticky top-[calc(1.25rem+var(--i)*0.9rem)] lg:top-[calc(6rem+var(--i)*1.25rem)]" style={{ "--i": Math.min(i, 5) } as CSSProperties}>
             <Tilt3D>
               <article
-                className={`relative isolate flex min-h-[21rem] flex-col justify-between gap-10 overflow-hidden rounded-3xl p-7 shadow-[0_-12px_40px_-18px_rgb(15_27_29/0.3)] sm:p-10 lg:min-h-[24rem] lg:p-14 ${SHEETS[i % SHEETS.length]}`}
+                className={`relative isolate flex min-h-[21rem] flex-col overflow-hidden rounded-3xl shadow-[0_-12px_40px_-18px_rgb(15_27_29/0.3)] lg:min-h-[24rem] ${
+                  f.image ? "gap-5 p-4 sm:p-5 lg:flex-row lg:gap-12" : "p-7 sm:p-10 lg:p-14"
+                } ${SHEETS[i % SHEETS.length]}`}
               >
-                <Piece
-                  aria-hidden
-                  strokeWidth={0.6}
-                  className={`absolute -bottom-10 -right-10 -z-10 size-56 sm:size-72 lg:-bottom-14 lg:right-6 lg:size-[26rem] ${dark ? "text-white/35" : "text-brand/45"}`}
-                />
-                <h3 className={`text-lg font-medium lg:text-xl ${dark ? "text-white" : "text-brand-deep"}`}>{f.term}</h3>
-                <div className="lg:max-w-[68%]">
-                  <p className="text-balance break-words text-[clamp(2.25rem,5vw,4.5rem)] font-bold leading-[1.02] tracking-[-0.035em]">{f.value}</p>
-                  {f.detail && <p className={`mt-4 max-w-xl text-lg leading-relaxed lg:text-xl ${dark ? "text-white/90" : "text-text2"}`}>{f.detail}</p>}
-                  {f.link && f.linkLabel && (
-                    <SmartLink
-                      href={f.link}
-                      className={`btn-step mt-7 inline-flex min-h-12 items-center gap-2 rounded-full px-5 text-[15px] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 sm:px-6 sm:text-base ${
-                        dark ? "bg-white text-brand-deep hover:bg-brand-soft focus-visible:outline-white" : "bg-brand text-white hover:bg-brand-deep focus-visible:outline-brand"
-                      }`}
-                    >
-                      {f.linkLabel}
-                      <ArrowRight className="arrow-nudge size-4" aria-hidden />
-                    </SmartLink>
-                  )}
+                {f.image ? (
+                  <SidePhoto src={f.image} alt={`${f.term}: ${f.value}`} fill className="max-lg:aspect-[16/10] lg:w-[36%]" />
+                ) : (
+                  <Piece
+                    aria-hidden
+                    strokeWidth={0.6}
+                    className={`absolute -bottom-10 -right-10 -z-10 size-56 sm:size-72 lg:-bottom-14 lg:right-6 lg:size-[26rem] ${dark ? "text-white/35" : "text-brand/45"}`}
+                  />
+                )}
+                <div className={`flex min-w-0 flex-1 flex-col justify-between gap-8 ${f.image ? "px-3 pb-3 lg:px-0 lg:py-8 lg:pr-10" : ""}`}>
+                  <h3 className={`text-lg font-medium lg:text-xl ${dark ? "text-white" : "text-brand-deep"}`}>{f.term}</h3>
+                  <div className={f.image ? "" : "lg:max-w-[68%]"}>
+                    <p className="text-balance break-words text-[clamp(1.75rem,3.6vw,3.25rem)] font-bold leading-[1.08] tracking-[-0.035em]">{f.value}</p>
+                    <Rich text={f.detail} className={`mt-4 max-w-xl text-lg leading-relaxed lg:text-xl ${dark ? "text-white/90" : "text-text2"}`} />
+                    {f.link && f.linkLabel && (
+                      <SmartLink
+                        href={f.link}
+                        className={`btn-step mt-7 inline-flex min-h-12 items-center gap-2 rounded-full px-5 text-[15px] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 sm:px-6 sm:text-base ${
+                          dark ? "bg-white text-brand-deep hover:bg-brand-soft focus-visible:outline-white" : "bg-brand text-white hover:bg-brand-deep focus-visible:outline-brand"
+                        }`}
+                      >
+                        {f.linkLabel}
+                        <ArrowRight className="arrow-nudge size-4" aria-hidden />
+                      </SmartLink>
+                    )}
+                  </div>
                 </div>
               </article>
             </Tilt3D>
@@ -176,13 +186,13 @@ function Feature({ b }: { b: BlockOf<"feature"> }) {
     <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
       <div className="lg:col-span-5">
         <h2 className={h2}>{b.title}</h2>
-        {b.summary && <p className="mt-5 max-w-lg whitespace-pre-line text-lg leading-relaxed text-text2">{b.summary}</p>}
+        <Rich text={b.summary} className="mt-5 max-w-lg text-lg leading-relaxed text-text2" />
         {b.status && <p className="mt-5 inline-flex rounded-full bg-brand-soft px-4 py-1.5 text-[15px] font-medium text-brand-deep">{b.status}</p>}
         {b.questions.length > 0 && (
           <ul className="mt-8 divide-y divide-line border-y border-line">
             {b.questions.map((q, i) => (
               <li key={i} className="py-4 text-lg font-medium leading-snug text-ink2">
-                {q}
+                <RichLine text={q} />
               </li>
             ))}
           </ul>
@@ -258,7 +268,7 @@ function Highlight({ b }: { b: BlockOf<"highlight"> }) {
             {b.when && <p className="mb-2 text-white/80">{b.when}</p>}
             <h3 className="text-balance text-4xl font-bold leading-[1.06] tracking-[-0.03em] sm:text-5xl lg:text-6xl">{b.title}</h3>
             {b.event && <p className="mt-3 text-lg text-white/90">{b.event}</p>}
-            {b.line && <p className="mt-6 max-w-lg whitespace-pre-line text-lg leading-relaxed text-white/85">{b.line}</p>}
+            <Rich text={b.line} className="mt-6 max-w-lg text-lg leading-relaxed text-white/85" />
           </div>
           {b.figures.length > 0 && (
             <dl className="grid grid-cols-3 gap-4 self-end lg:col-span-5">
@@ -307,22 +317,22 @@ function Groups({ b }: { b: BlockOf<"groups"> }) {
 }
 
 function Cards({ b }: { b: BlockOf<"cards"> }) {
+  const photos = b.items.some((it) => it.image); // photos stand on the left, so the cards need more width
   return (
-    <ul className={`grid gap-5 ${b.items.length > 1 ? "md:grid-cols-2" : ""} ${b.items.length > 2 ? "lg:grid-cols-3" : ""}`}>
+    <ul className={`grid gap-5 ${b.items.length > 1 ? (photos ? "lg:grid-cols-2" : "md:grid-cols-2") : ""} ${b.items.length > 2 && !photos ? "lg:grid-cols-3" : ""}`}>
       {b.items.map((it, i) => {
-        // A card on its own sets its photo beside the text instead of filling the screen with it.
         const alone = b.items.length === 1;
-        const card = `group flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-snow ${alone ? "lg:flex-row" : ""}`;
+        const card = `group flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-snow ${it.image ? "p-3.5 sm:flex-row" : ""}`;
         const inside = (
           <>
-            {it.image && <Photo src={it.image} alt="" className={`aspect-[4/3] w-full ${alone ? "lg:w-1/2" : ""}`} />}
-            <div className="flex flex-1 flex-col p-6 sm:p-7">
+            {it.image && <SidePhoto src={it.image} alt="" className={alone ? "sm:w-[36%]" : "sm:w-[42%]"} />}
+            <div className={`flex min-w-0 flex-1 flex-col ${it.image ? "px-3 pb-3 pt-5 sm:px-6 sm:py-3" : "p-6 sm:p-7"}`}>
               <h3 className={`flex items-start justify-between gap-4 text-xl font-bold leading-snug text-ink2 group-hover:text-brand-deep ${alone ? "sm:text-3xl" : ""}`}>
                 {it.title}
                 {it.link && <ArrowUpRight className="arrow-nudge size-5 shrink-0 text-brand" aria-hidden />}
               </h3>
               {it.status && <p className="order-first mb-3 text-[15px] font-medium text-brand">{it.status}</p>}
-              {it.text && <p className="mt-3 whitespace-pre-line text-text2">{it.text}</p>}
+              <Rich text={it.text} className="mt-3 text-text2" />
               {it.tags.length > 0 && <p className="mt-auto pt-5 text-sm text-muted2">{it.tags.join(", ")}</p>}
             </div>
           </>
@@ -369,7 +379,7 @@ function Text({ b }: { b: BlockOf<"text"> }) {
         {b.title && <h2 className={h2}>{b.title}</h2>}
         <div className="mt-5 space-y-4 text-lg leading-relaxed text-text2">
           {b.body.map((p, i) => (
-            <p key={i}>{p}</p>
+            <Rich key={i} text={p} />
           ))}
         </div>
         {b.link && b.linkLabel && (
@@ -392,7 +402,7 @@ function Contact({ b, wash, content }: { b: BlockOf<"contact">; wash: boolean; c
           <h2 id={`${b.id}-title`} className="text-balance break-words text-[clamp(3rem,8vw,7rem)] font-bold leading-none tracking-[-0.045em] text-ink2">
             {b.label}
           </h2>
-          {b.line && <p className="mt-6 max-w-md text-xl leading-snug text-text2">{b.line}</p>}
+          <Rich text={b.line} className="mt-6 max-w-md text-xl leading-snug text-text2" />
         </div>
         <div className="lg:col-span-5">
           <ul>

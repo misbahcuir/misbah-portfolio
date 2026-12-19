@@ -12,7 +12,8 @@ import { contact, researchInterests, skills } from "@/data/cv";
 
 export type Field = { key: string; label: string; hint?: string } & (
   | { kind: "text"; required?: boolean; max?: number }
-  | { kind: "long" | "link" | "image" | "file" | "switch" }
+  | { kind: "long"; plain?: boolean } // a longer text, with bold, italic and bullets unless plain
+  | { kind: "link" | "image" | "file" | "switch" }
   | { kind: "list"; long?: boolean; add: string } // a list of texts
   | { kind: "items"; add: string; fields: Field[] } // a list of small forms; the first text names each one
 );
@@ -47,9 +48,10 @@ const facts: Field = {
   fields: [
     { key: "term", label: "Name, such as Studying", kind: "text", max: 40 },
     { key: "value", label: "Fact", kind: "text", max: 120 },
-    { key: "detail", label: "Detail", kind: "text", max: 160 },
+    { key: "detail", label: "Detail", kind: "long" },
     { key: "linkLabel", label: "Button text", kind: "text", max: 60 },
     link,
+    { ...image, hint: "Takes the place of the drawn chess piece." },
   ],
 };
 
@@ -197,7 +199,7 @@ export const BLOCKS: Record<BlockType, { name: string; about: string; homeOnly?:
     homeOnly: true,
     fields: [
       { ...label, label: "Large words" },
-      { key: "line", label: "Sentence", kind: "text", max: 200 },
+      { key: "line", label: "Sentence", kind: "long" },
       { ...linkLabel, label: "Button text" },
     ],
   },
@@ -207,7 +209,6 @@ export const BLOCKS: Record<BlockType, { name: string; about: string; homeOnly?:
 
 export type Site = {
   name: string;
-  tagline: string;
   emails: string[];
   avatar: string;
   location: string;
@@ -223,21 +224,20 @@ export type Words = {
   shortName: string;
   homeLabel: string;
   menuLabel: string;
+  scrollLabel: string;
   cvButton: string;
   connectLabel: string;
-  madeLabel: string;
   reachLabel: string;
   moreLabel: string;
   paperLabel: string;
   certificateLabel: string;
-  allLabel: string;
   thesisLabel: string;
   nextLabel: string;
   emptyText: string;
   missingTitle: string;
   missingButton: string;
 };
-export type Fact = { term: string; value: string; detail: string; linkLabel?: string; link?: string };
+export type Fact = { term: string; value: string; detail: string; linkLabel?: string; link?: string; image?: string };
 export type Hero = { title: string; line: string; buttons: Link[] };
 export type Home = { hero: Hero; sections: Block[] };
 export type Page = { label: string; title: string; intro: string; inMenu: boolean; sections: Block[] };
@@ -309,14 +309,13 @@ export const WORD_FIELDS: Field[] = [
   word("shortName", "Your name in the menu bar", 30),
   word("homeLabel", "Home in the menu", 30),
   word("menuLabel", "Menu button on phones", 20),
+  word("scrollLabel", "Words at the bottom of every first screen", 40),
   word("cvButton", "CV button in About me"),
   word("connectLabel", "Profile button in About me, before the profile's name"),
-  word("madeLabel", "Words beside your picture in the footer", 60),
-  word("reachLabel", "Words above your profile icons in the footer"),
+  word("reachLabel", "Words beside your profile icons in the footer"),
   word("moreLabel", "Link on a degree, position or role"),
   word("paperLabel", "Link on a paper"),
   word("certificateLabel", "Link on an activity"),
-  word("allLabel", "Button that shows every activity", 20),
   word("thesisLabel", "Word above a thesis title"),
   word("nextLabel", "Word above the next page's name"),
   word("emptyText", "Text on a page with nothing added yet", 120),
@@ -326,8 +325,7 @@ export const WORD_FIELDS: Field[] = [
 
 export const SITE_FIELDS: Field[] = [
   { key: "name", label: "Your name", kind: "text", required: true, max: 60 },
-  { key: "tagline", label: "Line under your name in the footer", kind: "text", max: 120 },
-  { ...image, key: "avatar", label: "Small picture at the bottom of every page" },
+  { ...image, key: "avatar", label: "Small picture beside your name in the footer" },
   { key: "emails", label: "Email addresses", kind: "list", add: "Add email" },
   { key: "location", label: "Location", kind: "text", max: 120 },
   { key: "phone", label: "Phone number", kind: "text", max: 30 },
@@ -341,7 +339,7 @@ export const SITE_FIELDS: Field[] = [
   { key: "file", label: "Your CV", kind: "file" },
   { key: "cvLabel", label: "CV link text in the footer", kind: "text", max: 40 },
   { key: "seoTitle", label: "Title in Google results", kind: "text", max: 70 },
-  { key: "seoText", label: "Description in Google results", kind: "long" },
+  { key: "seoText", label: "Description in Google results", kind: "long", plain: true },
   ...WORD_FIELDS,
 ];
 
@@ -366,7 +364,6 @@ const skillGroups = skills.map((s) => ({ title: s.group, items: s.items }));
 export const DEFAULT_CONTENT: Content = {
   site: {
     name: "Misbah Uddin",
-    tagline: "International Relations graduate",
     emails: contact.emails,
     avatar: "/avatar.jpg",
     location: contact.location,
@@ -380,14 +377,13 @@ export const DEFAULT_CONTENT: Content = {
     shortName: "Misbah",
     homeLabel: "Home",
     menuLabel: "Menu",
+    scrollLabel: "Scroll to continue",
     cvButton: "Download CV",
     connectLabel: "Connect on",
-    madeLabel: "Made with love by Misbah",
     reachLabel: "Connect with me",
     moreLabel: "Learn more",
     paperLabel: "Read the paper",
     certificateLabel: "See the certificate",
-    allLabel: "All",
     thesisLabel: "Thesis",
     nextLabel: "Next",
     emptyText: "Nothing here yet.",

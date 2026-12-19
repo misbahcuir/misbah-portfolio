@@ -1,5 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
+import Rich from "@/components/Rich";
 import SmartLink from "@/components/SmartLink";
 
 // Small parts the entry cards share.
@@ -10,18 +11,22 @@ export function Photo({ src, alt, className = "" }: { src: string; alt: string; 
   return <img src={src} alt={alt} loading="lazy" className={`object-cover ${className}`} />;
 }
 
-export function Bullets({ items, dark = false }: { items?: string[]; dark?: boolean }) {
-  if (!items?.length) return null;
+/**
+ * A card's photo: set inside the card with room round it and rounded corners. On top on a phone, on the left from
+ * tablets up, where the card is a row. `fill` stretches it to the card's height instead of keeping its 4 to 3 shape.
+ */
+export function SidePhoto({ src, alt, fill = false, className = "" }: { src: string; alt: string; fill?: boolean; className?: string }) {
   return (
-    <ul className={`mt-6 space-y-3 leading-relaxed ${dark ? "text-white/85" : "text-text2"}`}>
-      {items.map((b, i) => (
-        <li key={i} className={`relative pl-6 before:absolute before:left-0 before:top-[0.8em] before:h-0.5 before:w-3 ${dark ? "before:bg-white/50" : "before:bg-brand"}`}>
-          {b}
-        </li>
-      ))}
-    </ul>
+    <div className={`relative aspect-[4/3] w-full shrink-0 self-start overflow-hidden rounded-2xl ${fill ? "lg:aspect-auto lg:self-stretch" : ""} ${className}`}>
+      <Photo src={src} alt={alt} className="absolute inset-0 size-full" />
+    </div>
   );
 }
+
+/** What was done, as the dashboard's editor has it: plain paragraphs, or bullets where they were chosen. */
+export const Lines = ({ items, dark = false }: { items?: string[]; dark?: boolean }) => (
+  <Rich text={items} className={`mt-6 max-w-[42rem] leading-relaxed ${dark ? "text-white/85" : "text-text2"}`} />
+);
 
 export function Chips({ items, dark = false }: { items?: string[]; dark?: boolean }) {
   if (!items?.length) return null;

@@ -1,9 +1,11 @@
+import ScrollHint from "@/components/ScrollHint";
+import Rich from "@/components/Rich";
 import SmartLink from "@/components/SmartLink";
 import { Chess } from "@/components/three/scenes";
 import type { Hero } from "@/lib/content";
 
 /** The first screen: one large question beside a chessboard, using the full width of the page. */
-export default function HeroStage({ hero }: { hero: Hero }) {
+export default function HeroStage({ hero, scrollLabel }: { hero: Hero; scrollLabel: string }) {
   const buttons = hero.buttons.filter((b) => b.label && b.link);
   return (
     <section className="relative isolate flex min-h-svh flex-col overflow-hidden bg-[radial-gradient(circle_at_70%_45%,var(--brand-deep),color-mix(in_oklab,var(--brand-deep)_45%,black)_80%)] text-white lg:max-h-[64rem] lg:min-h-[max(40rem,100svh)]">
@@ -13,7 +15,7 @@ export default function HeroStage({ hero }: { hero: Hero }) {
             {hero.title}
           </h1>
           {hero.line && (
-            <p className="enter mt-6 max-w-lg whitespace-pre-line text-lg leading-relaxed text-white/85 [--d:.15s] lg:mt-8 lg:text-xl">{hero.line}</p>
+            <Rich text={hero.line} className="enter mt-6 max-w-lg text-lg leading-relaxed text-white/85 [--d:.15s] lg:mt-8 lg:text-xl" />
           )}
           {buttons.length > 0 && (
             <div className="enter mt-7 flex flex-wrap gap-3 [--d:.3s] lg:mt-9">
@@ -35,6 +37,7 @@ export default function HeroStage({ hero }: { hero: Hero }) {
       <div className="relative -mx-[5%] [--pause-x:calc(5vw+1.25rem)] lg:[--pause-x:2rem] min-h-[22rem] flex-1 lg:absolute lg:inset-x-auto lg:inset-y-0 lg:right-0 lg:mx-0 lg:w-[54%] lg:pt-16">
         <Chess />
       </div>
+      <ScrollHint label={scrollLabel} dark />
     </section>
   );
 }
