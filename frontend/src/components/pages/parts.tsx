@@ -30,12 +30,12 @@ export function NextPage({ content, href }: { content: Content; href: string }) 
       href={next.href}
       className="group block bg-brand text-white transition-colors duration-200 hover:bg-brand-deep focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
     >
-      <span className={`${container} flex items-center justify-between gap-6 py-14 sm:py-20`}>
+      <span className={`${container} flex items-center justify-between gap-6 py-10 sm:py-20`}>
         <span>
           <span className="block text-white/85">{content.site.nextLabel}</span>
-          <span className="mt-1 block text-[clamp(2.75rem,9vw,7.5rem)] font-bold leading-none tracking-[-0.04em]">{next.label}</span>
+          <span className="mt-1 block text-[clamp(2rem,8.6vw,7.5rem)] font-bold leading-none tracking-[-0.04em]">{next.label}</span>
         </span>
-        <ArrowRight className="size-12 shrink-0 transition-transform duration-200 group-hover:translate-x-2 motion-reduce:transition-none sm:size-20" strokeWidth={1.5} aria-hidden />
+        <ArrowRight className="size-9 shrink-0 transition-transform duration-200 group-hover:translate-x-2 motion-reduce:transition-none sm:size-20" strokeWidth={1.5} aria-hidden />
       </span>
     </Link>
   );

@@ -12,7 +12,7 @@ import { Table } from "@/components/three/scenes";
 import type { Block, BlockOf, Content } from "@/lib/content";
 
 const container = "mx-auto w-full max-w-7xl px-5 sm:px-8";
-export const h2 = "text-3xl font-bold leading-[1.1] tracking-[-0.02em] text-ink2 sm:text-4xl lg:text-5xl";
+export const h2 = "text-[1.625rem] font-bold leading-[1.15] tracking-[-0.02em] text-ink2 sm:text-4xl lg:text-5xl";
 const textLink =
   "inline-flex min-h-11 items-center gap-2 font-medium text-brand hover:text-brand-deep focus-visible:outline-2 focus-visible:outline-brand";
 const chip = "rounded-full border border-line bg-snow px-4 py-1.5 text-[15px] text-ink2";
@@ -29,7 +29,7 @@ export function Chapter({ wash, block, children }: { wash: boolean; block: Block
   return (
     <section
       id={block.id}
-      className={`overflow-clip py-16 sm:py-24 lg:py-28 ${wash ? "bg-wash" : "bg-snow"}`}
+      className={`overflow-clip py-12 sm:py-24 lg:py-28 ${wash ? "bg-wash" : "bg-snow"}`}
       aria-labelledby={`${block.id}-label`}
     >
       <div className={container}>
@@ -75,26 +75,26 @@ function About({ b, cv, profile }: { b: BlockOf<"about"> } & Extras) {
           />
         </div>
         <div className="lg:col-span-7 lg:self-center">
-          <h2 id={`${b.id}-label`} className="text-5xl font-bold leading-none tracking-[-0.04em] text-ink2 sm:text-6xl lg:text-7xl">
+          <h2 id={`${b.id}-label`} className="text-4xl font-bold leading-none tracking-[-0.04em] text-ink2 sm:text-6xl lg:text-7xl">
             {b.label}
           </h2>
-          <div className="mt-7 space-y-5 text-xl leading-relaxed text-text2 lg:text-2xl lg:leading-relaxed">
+          <div className="mt-7 space-y-5 text-[17px] leading-relaxed text-text2 sm:text-xl lg:text-2xl lg:leading-relaxed">
             {b.body.map((p, i) => (
               <Rich key={i} text={p} />
             ))}
           </div>
           {(cv?.file || profile) && (
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-7 flex flex-wrap gap-3 max-sm:flex-col">
               {cv?.file && (
                 <a
                   href={cv.file}
-                  className="btn-step inline-flex min-h-14 items-center gap-2 rounded-full bg-brand px-6 font-medium text-white hover:bg-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                  className="btn-step inline-flex min-h-14 items-center gap-2 rounded-full bg-brand px-6 max-sm:justify-center font-medium text-white hover:bg-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
                 >
                   <Download className="size-4" aria-hidden />
                   {cv.label}
                 </a>
               )}
-              {profile && <ProfileButton {...profile} />}
+              {profile && <ProfileButton {...profile} className="max-sm:justify-center" />}
             </div>
           )}
         </div>
@@ -118,8 +118,8 @@ function FactCards({ facts }: { facts: BlockOf<"about">["facts"] }) {
           <li key={i} className="sticky top-[calc(1.25rem+var(--i)*0.9rem)] lg:top-[calc(6rem+var(--i)*1.25rem)]" style={{ "--i": Math.min(i, 5) } as CSSProperties}>
             <Tilt3D>
               <article
-                className={`relative isolate flex min-h-[21rem] flex-col overflow-hidden rounded-3xl shadow-[0_-12px_40px_-18px_rgb(15_27_29/0.3)] lg:min-h-[24rem] ${
-                  f.image ? "gap-5 p-4 sm:p-5 lg:flex-row lg:gap-12" : "p-7 sm:p-10 lg:p-14"
+                className={`relative isolate flex min-h-[16rem] sm:min-h-[21rem] flex-col overflow-hidden rounded-3xl shadow-[0_-12px_40px_-18px_rgb(15_27_29/0.3)] lg:min-h-[24rem] ${
+                  f.image ? "gap-5 p-4 sm:p-5 lg:flex-row lg:gap-12" : "p-5 sm:p-10 lg:p-14"
                 } ${SHEETS[i % SHEETS.length]}`}
               >
                 {f.image ? (
@@ -128,14 +128,14 @@ function FactCards({ facts }: { facts: BlockOf<"about">["facts"] }) {
                   <Piece
                     aria-hidden
                     strokeWidth={0.6}
-                    className={`absolute -bottom-10 -right-10 -z-10 size-56 sm:size-72 lg:-bottom-14 lg:right-6 lg:size-[26rem] ${dark ? "text-white/35" : "text-brand/45"}`}
+                    className={`absolute -right-3 top-3 -z-10 size-28 sm:-bottom-10 sm:-right-10 sm:top-auto sm:size-72 lg:-bottom-14 lg:right-6 lg:size-[26rem] ${dark ? "text-white/35" : "text-brand/45"}`}
                   />
                 )}
                 <div className={`flex min-w-0 flex-1 flex-col justify-between gap-8 ${f.image ? "px-3 pb-3 lg:px-0 lg:py-8 lg:pr-10" : ""}`}>
-                  <h3 className={`text-lg font-medium lg:text-xl ${dark ? "text-white" : "text-brand-deep"}`}>{f.term}</h3>
+                  <h3 className={`text-base sm:text-lg font-medium lg:text-xl ${dark ? "text-white" : "text-brand-deep"}`}>{f.term}</h3>
                   <div className={f.image ? "" : "lg:max-w-[68%]"}>
-                    <p className="text-balance break-words text-[clamp(1.75rem,3.6vw,3.25rem)] font-bold leading-[1.08] tracking-[-0.035em]">{f.value}</p>
-                    <Rich text={f.detail} className={`mt-4 max-w-xl text-lg leading-relaxed lg:text-xl ${dark ? "text-white/90" : "text-text2"}`} />
+                    <p className="text-balance break-words text-[clamp(1.5rem,3.6vw,3.25rem)] font-bold leading-[1.08] tracking-[-0.035em]">{f.value}</p>
+                    <Rich text={f.detail} className={`mt-4 max-w-xl text-base sm:text-lg leading-relaxed lg:text-xl ${dark ? "text-white/90" : "text-text2"}`} />
                     {f.link && f.linkLabel && (
                       <SmartLink
                         href={f.link}
@@ -163,19 +163,19 @@ function Feature({ b }: { b: BlockOf<"feature"> }) {
     <div className="grid gap-8 lg:grid-cols-12 lg:gap-10">
       <div className="lg:col-span-5">
         <h2 className={h2}>{b.title}</h2>
-        <Rich text={b.summary} className="mt-5 max-w-lg text-lg leading-relaxed text-text2" />
+        <Rich text={b.summary} className="mt-5 max-w-lg text-base sm:text-lg leading-relaxed text-text2" />
         {b.status && <p className="mt-5 inline-flex rounded-full bg-brand-soft px-4 py-1.5 text-[15px] font-medium text-brand-deep">{b.status}</p>}
         {b.questions.length > 0 && (
           <ul className="mt-8 divide-y divide-line border-y border-line">
             {b.questions.map((q, i) => (
-              <li key={i} className="py-4 text-lg font-medium leading-snug text-ink2">
+              <li key={i} className="py-4 text-base sm:text-lg font-medium leading-snug text-ink2">
                 <RichLine text={q} />
               </li>
             ))}
           </ul>
         )}
       </div>
-      <div className="relative h-[24rem] sm:h-[32rem] lg:col-span-7 lg:-mt-10 lg:h-[36rem]">
+      <div className="relative h-[20rem] sm:h-[32rem] lg:col-span-7 lg:-mt-10 lg:h-[36rem]">
         {b.image ? <Photo src={b.image} alt={b.title} className="absolute inset-0 size-full rounded-3xl" /> : <Table />}
       </div>
     </div>
@@ -186,7 +186,7 @@ function Papers({ b }: { b: BlockOf<"papers"> }) {
   return (
     <ul className="space-y-5">
       {b.items.map((it, i) => {
-        const card = "group grid gap-6 rounded-3xl border border-line bg-snow p-7 sm:p-10 lg:grid-cols-12";
+        const card = "group grid gap-6 rounded-3xl border border-line bg-snow p-5 sm:p-10 lg:grid-cols-12";
         const inside = (
           <>
             <div className="flex items-start gap-4 lg:col-span-3 lg:flex-col lg:justify-between">
@@ -199,7 +199,7 @@ function Papers({ b }: { b: BlockOf<"papers"> }) {
               </div>
             </div>
             <div className="min-w-0 lg:col-span-9">
-              <h3 className="break-words text-2xl font-bold leading-snug tracking-[-0.01em] text-ink2 group-hover:text-brand-deep sm:text-3xl">
+              <h3 className="break-words text-xl font-bold leading-snug tracking-[-0.01em] text-ink2 group-hover:text-brand-deep sm:text-3xl">
                 {it.title}
               </h3>
               {it.authors && <p className="mt-4 text-text2">{it.authors}</p>}
@@ -240,12 +240,12 @@ function Highlight({ b }: { b: BlockOf<"highlight"> }) {
         ) : (
           <Seats className="absolute -right-16 bottom-0 -z-10 size-[26rem] translate-y-1/2 opacity-70 lg:-right-52 lg:size-[54rem]" />
         )}
-        <div className="grid gap-10 p-7 sm:p-10 lg:grid-cols-12 lg:p-14">
+        <div className="grid gap-10 p-5 sm:p-10 lg:grid-cols-12 lg:p-14">
           <div className={b.figures.length ? "lg:col-span-7" : "pb-40 sm:pb-24 lg:col-span-7 lg:min-h-72 lg:pb-0"}>
             {b.when && <p className="mb-2 text-white/80">{b.when}</p>}
-            <h3 className="text-balance text-4xl font-bold leading-[1.06] tracking-[-0.03em] sm:text-5xl lg:text-6xl">{b.title}</h3>
-            {b.event && <p className="mt-3 text-lg text-white/90">{b.event}</p>}
-            <Rich text={b.line} className="mt-6 max-w-lg text-lg leading-relaxed text-white/85" />
+            <h3 className="text-balance text-3xl font-bold leading-[1.06] tracking-[-0.03em] sm:text-5xl lg:text-6xl">{b.title}</h3>
+            {b.event && <p className="mt-3 text-base sm:text-lg text-white/90">{b.event}</p>}
+            <Rich text={b.line} className="mt-6 max-w-lg text-base sm:text-lg leading-relaxed text-white/85" />
           </div>
           {b.figures.length > 0 && (
             <dl className="grid grid-cols-3 gap-4 self-end lg:col-span-5">
@@ -273,7 +273,7 @@ function Groups({ b }: { b: BlockOf<"groups"> }) {
         const wide = (Math.floor(i / 2) + i) % 2 === 0 ? "sm:bg-brand-deep sm:text-white" : "sm:bg-snow sm:text-ink2";
         return (
           <div key={i} className={`p-7 sm:last:odd:col-span-2 lg:p-12 ${phone} ${wide}`}>
-            <dt className="flex items-center justify-between gap-4 text-2xl font-bold leading-tight tracking-[-0.02em] lg:text-3xl">
+            <dt className="flex items-center justify-between gap-4 text-xl font-bold leading-tight tracking-[-0.02em] sm:text-2xl lg:text-3xl">
               {g.title}
               <Piece aria-hidden strokeWidth={1.25} className="size-10 shrink-0 lg:size-12" />
             </dt>
@@ -304,7 +304,7 @@ function Cards({ b }: { b: BlockOf<"cards"> }) {
           <>
             {it.image && <SidePhoto src={it.image} alt="" className={alone ? "sm:w-[36%]" : "sm:w-[42%]"} />}
             <div className={`flex min-w-0 flex-1 flex-col ${it.image ? "px-3 pb-3 pt-5 sm:px-6 sm:py-3" : "p-6 sm:p-7"}`}>
-              <h3 className={`flex items-start justify-between gap-4 text-xl font-bold leading-snug text-ink2 group-hover:text-brand-deep ${alone ? "sm:text-3xl" : ""}`}>
+              <h3 className={`flex items-start justify-between gap-4 text-lg font-bold leading-snug text-ink2 group-hover:text-brand-deep ${alone ? "sm:text-3xl" : "sm:text-xl"}`}>
                 {it.title}
                 {it.link && <ArrowUpRight className="arrow-nudge size-5 shrink-0 text-brand" aria-hidden />}
               </h3>
@@ -354,7 +354,7 @@ function Text({ b }: { b: BlockOf<"text"> }) {
     <div className={`grid items-center gap-10 ${b.image ? "lg:grid-cols-2 lg:gap-14" : "max-w-4xl"}`}>
       <div>
         {b.title && <h2 className={h2}>{b.title}</h2>}
-        <div className="mt-5 space-y-4 text-lg leading-relaxed text-text2">
+        <div className="mt-5 space-y-4 text-base sm:text-lg leading-relaxed text-text2">
           {b.body.map((p, i) => (
             <Rich key={i} text={p} />
           ))}

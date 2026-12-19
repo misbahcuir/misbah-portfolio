@@ -29,7 +29,7 @@ export default function Activities({ entries, words }: { entries: Entry[]; words
                 </div>
                 {!e.image_url && <Piece aria-hidden strokeWidth={1.25} className="size-10 shrink-0 text-brand" />}
               </div>
-              <h2 className="mt-4 text-balance break-words text-2xl font-bold leading-[1.15] tracking-[-0.02em]">{e.title}</h2>
+              <h2 className="mt-4 text-balance break-words text-xl font-bold leading-[1.15] sm:text-2xl tracking-[-0.02em]">{e.title}</h2>
               {e.org && <p className="mt-3 font-medium">{e.org}</p>}
               {e.place && <p className="mt-0.5 text-text2">{e.place}</p>}
               <Lines items={e.bullets} />

@@ -18,19 +18,19 @@ export default function Degrees({ entries, words }: { entries: Entry[]; words: W
         const quiet = strong ? "text-white/80" : "text-text2";
         const name = (
           <>
-            <h2 className={`text-balance text-2xl font-bold leading-[1.12] tracking-[-0.02em] ${e.image_url ? "sm:text-3xl" : "sm:text-4xl"}`}>{e.title}</h2>
-            <p className={`mt-4 text-lg font-medium ${strong ? "" : "text-brand-deep"}`}>{e.period}</p>
+            <h2 className={`text-balance text-xl font-bold leading-[1.15] tracking-[-0.02em] ${e.image_url ? "sm:text-3xl" : "sm:text-4xl"}`}>{e.title}</h2>
+            <p className={`mt-4 text-base sm:text-lg font-medium ${strong ? "" : "text-brand-deep"}`}>{e.period}</p>
           </>
         );
         const about = (
           <>
-            <p className="text-xl font-medium">{e.org}</p>
+            <p className="text-[17px] sm:text-xl font-medium">{e.org}</p>
             {e.place && <p className={`mt-1 ${quiet}`}>{e.place}</p>}
             {e.note && <p className={`mt-1 ${quiet}`}>{e.note}</p>}
             {degrees[i].thesis && (
               <div className={`mt-7 rounded-2xl p-5 sm:p-6 ${strong ? "bg-white/10" : "bg-brand-soft"}`}>
                 <p className={`text-[15px] font-medium ${strong ? "text-white/85" : "text-brand-deep"}`}>{words.thesisLabel}</p>
-                <p className="mt-1 text-balance text-xl font-bold leading-snug sm:text-2xl"><RichLine text={degrees[i].thesis} /></p>
+                <p className="mt-1 text-balance text-lg font-bold leading-snug sm:text-2xl"><RichLine text={degrees[i].thesis} /></p>
               </div>
             )}
             <Courses items={degrees[i].courses} dark={strong} />
@@ -45,7 +45,7 @@ export default function Degrees({ entries, words }: { entries: Entry[]; words: W
             <Tilt3D>
               <article
                 className={`rounded-3xl shadow-[0_-12px_40px_-18px_rgb(15_27_29/0.3)] ${strong ? "bg-brand-deep text-white" : "border border-line bg-snow text-ink2"} ${
-                  e.image_url ? "flex flex-col gap-6 p-4 sm:p-5 md:flex-row md:gap-10" : "grid gap-8 p-7 sm:p-10 lg:min-h-[19rem] lg:grid-cols-12 lg:p-14"
+                  e.image_url ? "flex flex-col gap-6 p-4 sm:p-5 md:flex-row md:gap-10" : "grid gap-8 p-5 sm:p-10 lg:min-h-[19rem] lg:grid-cols-12 lg:p-14"
                 }`}
               >
                 {e.image_url ? (

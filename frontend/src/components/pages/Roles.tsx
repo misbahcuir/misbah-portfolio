@@ -15,11 +15,11 @@ export default function Roles({ entries, words }: { entries: Entry[]; words: Wor
           <>
             <p className={dark ? "text-white/85" : "font-medium text-brand-deep"}>{e.period}</p>
             <h2
-              className="mt-2 text-balance text-2xl font-bold leading-tight tracking-[-0.02em] sm:text-3xl"
+              className="mt-2 text-balance text-xl font-bold leading-tight tracking-[-0.02em] sm:text-3xl"
             >
               {e.title}
             </h2>
-            <p className="mt-4 text-lg font-medium">{e.org}</p>
+            <p className="mt-4 text-base sm:text-lg font-medium">{e.org}</p>
             {e.place && <p className={quiet}>{e.place}</p>}
             {e.note && <p className={quiet}>{e.note}</p>}
           </>
@@ -45,9 +45,9 @@ export default function Roles({ entries, words }: { entries: Entry[]; words: Wor
                 </div>
               </article>
             ) : (
-              <article className={`grid gap-x-14 gap-y-2 p-7 sm:p-10 lg:grid-cols-12 lg:p-14 ${sheet}`}>
+              <article className={`grid gap-x-14 gap-y-2 p-5 sm:p-10 lg:grid-cols-12 lg:p-14 ${sheet}`}>
                 <div className="lg:col-span-5">{about}</div>
-                <div className={`lg:col-span-7 lg:[&>*:first-child]:mt-1 ${dark ? "text-lg" : ""}`}>{done}</div>
+                <div className={`lg:col-span-7 lg:[&>*:first-child]:mt-1 ${dark ? "text-base sm:text-lg" : ""}`}>{done}</div>
               </article>
             )}
           </Tilt3D>

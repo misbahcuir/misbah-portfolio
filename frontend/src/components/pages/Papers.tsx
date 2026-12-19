@@ -32,7 +32,7 @@ function Manuscript({ e }: { e: Entry }) {
 export default function Papers({ entries, words }: { entries: Entry[]; words: Words }) {
   if (!entries.length) return <Empty>{words.emptyText}</Empty>;
   return (
-    <ol className="space-y-20 sm:space-y-28">
+    <ol className="space-y-14 sm:space-y-28">
       {entries.map((e, i) => (
         <li key={e.id ?? i}>
           <Tilt3D>
@@ -41,8 +41,8 @@ export default function Papers({ entries, words }: { entries: Entry[]; words: Wo
                 <Manuscript e={e} />
               </div>
               <div className="lg:col-span-7">
-                <h2 className="text-balance break-words text-3xl font-bold leading-[1.12] tracking-[-0.025em] text-ink2 sm:text-4xl xl:text-5xl">{e.title}</h2>
-                {e.place && <p className="mt-6 text-lg font-medium text-ink2">{e.place}</p>}
+                <h2 className="text-balance break-words text-2xl font-bold leading-[1.15] tracking-[-0.025em] text-ink2 sm:text-4xl xl:text-5xl">{e.title}</h2>
+                {e.place && <p className="mt-6 text-base sm:text-lg font-medium text-ink2">{e.place}</p>}
                 {e.org && <p className="mt-1 text-text2">{e.org}</p>}
                 <p className="mt-1 text-text2">{[e.note, e.period].filter(Boolean).join(", ")}</p>
                 <Lines items={e.bullets} />

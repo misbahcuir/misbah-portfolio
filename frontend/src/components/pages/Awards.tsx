@@ -19,17 +19,17 @@ export default function Awards({ entries, words }: { entries: Entry[]; words: Wo
             <Tilt3D depth={0.6}>
               <article
                 className={`relative isolate flex flex-col overflow-hidden rounded-3xl sm:flex-row ${SHEETS[i % SHEETS.length]} ${
-                  e.image_url ? "gap-5 p-4 sm:gap-8 sm:p-5" : "p-7 sm:p-9"
+                  e.image_url ? "gap-5 p-4 sm:gap-8 sm:p-5" : "p-5 sm:p-9"
                 }`}
               >
                 {e.image_url ? (
                   <SidePhoto src={e.image_url} alt={`${e.title}, ${e.org}`} className="sm:w-60 lg:w-72" />
                 ) : (
-                  <Trophy aria-hidden strokeWidth={0.8} className={`absolute -bottom-6 right-4 -z-10 size-32 sm:right-8 sm:size-48 ${dark ? "text-white/30" : "text-brand/40"}`} />
+                  <Trophy aria-hidden strokeWidth={0.8} className={`absolute right-4 top-4 -z-10 size-16 sm:-bottom-6 sm:right-8 sm:top-auto sm:size-48 ${dark ? "text-white/30" : "text-brand/40"}`} />
                 )}
                 <div className={`min-w-0 flex-1 self-center ${e.image_url ? "px-3 pb-4 sm:px-0 sm:py-3 sm:pr-5" : "sm:pr-52"}`}>
                   <p className={`font-medium ${dark ? "text-white/85" : "text-brand-deep"}`}>{e.period}</p>
-                  <h2 className="mt-1.5 text-balance break-words text-2xl font-bold leading-[1.12] tracking-[-0.02em] sm:text-3xl">{e.title}</h2>
+                  <h2 className="mt-1.5 text-balance break-words text-xl font-bold leading-[1.15] tracking-[-0.02em] sm:text-3xl">{e.title}</h2>
                   {e.org && <p className="mt-3 font-medium">{e.org}</p>}
                   {e.place && <p className={quiet}>{e.place}</p>}
                   {e.note && <p className={quiet}>{e.note}</p>}

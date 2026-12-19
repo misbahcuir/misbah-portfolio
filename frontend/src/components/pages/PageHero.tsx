@@ -31,9 +31,9 @@ export default function PageHero({
     >
       <div className="pointer-events-none relative z-10 mx-auto w-full max-w-7xl px-5 pt-10 sm:px-8 sm:pt-14 lg:my-auto lg:grid lg:grid-cols-12 lg:pb-12 lg:pt-28">
         <div className={`pointer-events-auto lg:col-span-6 ${left ? "lg:col-start-7" : ""}`}>
-          <h1 className="enter text-balance break-words text-[clamp(1.875rem,min(4vw,7.4svh),4.5rem)] font-bold leading-[1.12]">{title}</h1>
+          <h1 className="enter text-balance break-words text-[clamp(1.625rem,min(4vw,7.4svh),4.5rem)] font-bold leading-[1.12]">{title}</h1>
           {intro && (
-            <Rich text={intro} className={`enter mt-5 max-w-lg text-lg leading-relaxed [--d:.15s] lg:mb-2 ${dark ? "text-white/80" : "text-text2"}`} />
+            <Rich text={intro} className={`enter mt-4 max-w-lg sm:mt-5 text-base sm:text-lg leading-relaxed [--d:.15s] lg:mb-2 ${dark ? "text-white/80" : "text-text2"}`} />
           )}
           {children}
         </div>

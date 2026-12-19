@@ -61,7 +61,7 @@ export default async function EntryPage({ page }: { page: Key }) {
   return (
     <main>
       <PageHero title={title} intro={intro} scrollLabel={content.site.scrollLabel} scene={<Suspense>{scene}</Suspense>} {...hero} />
-      <div className={`${container} py-20 sm:py-28`}>
+      <div className={`${container} py-12 sm:py-28`}>
         {/* Fresh on every request, streamed in behind a skeleton. */}
         <Suspense fallback={<Skeleton />}>
           <Loaded page={page} content={content} />

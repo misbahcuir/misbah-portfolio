@@ -10,7 +10,7 @@ import { getContent, pageMetadata } from "@/lib/getContent";
 export const generateMetadata = () => pageMetadata("contact");
 
 const row =
-  "flex min-h-14 items-center gap-4 break-all py-3 text-lg font-medium text-ink2 hover:text-brand-deep focus-visible:outline-2 focus-visible:outline-brand";
+  "flex min-h-14 items-center gap-4 break-all py-3 text-base sm:text-lg font-medium text-ink2 hover:text-brand-deep focus-visible:outline-2 focus-visible:outline-brand";
 
 export default async function ContactPage() {
   const { site, contact } = await getContent();
@@ -25,7 +25,7 @@ export default async function ContactPage() {
           {contact.writeLabel}
         </a>
       </PageHero>
-      <section id="write" className={`${container} grid gap-12 py-20 sm:py-28 lg:grid-cols-12 lg:gap-14`}>
+      <section id="write" className={`${container} grid gap-12 py-12 sm:py-28 lg:grid-cols-12 lg:gap-14`}>
         <h2 className="sr-only">{contact.writeLabel}</h2>
         <ul className="divide-y divide-line self-start border-y border-line lg:col-span-5">
           {site.emails.map((e) => (
@@ -53,7 +53,7 @@ export default async function ContactPage() {
             </li>
           ))}
           {site.location && (
-            <li className="flex min-h-14 items-center gap-4 py-3 text-lg text-text2">
+            <li className="flex min-h-14 items-center gap-4 py-3 text-base sm:text-lg text-text2">
               <MapPin className="size-5 shrink-0 text-brand" aria-hidden />
               {site.location}
             </li>
