@@ -15,7 +15,7 @@ const googleSans = Google_Sans({
   weight: ["400", "500", "700"],
 });
 
-// A coding face for every heading.
+// A coding face for the large text that opens each page.
 const mono = JetBrains_Mono({ variable: "--font-code", subsets: ["latin"], weight: ["500", "700"] });
 
 export async function generateMetadata(): Promise<Metadata> {

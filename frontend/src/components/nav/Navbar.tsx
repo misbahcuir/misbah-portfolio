@@ -49,7 +49,7 @@ export default function Navbar({ words, pages, contact }: { words: Words; pages:
       >
         <Link
           href="/"
-          className="title-face text-xl font-bold text-ink2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
+          className="text-lg font-bold tracking-tight text-ink2 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand"
         >
           {words.shortName}
         </Link>
@@ -131,7 +131,7 @@ export default function Navbar({ words, pages, contact }: { words: Words; pages:
                         className={`size-[clamp(2.25rem,11vw,4rem)] shrink-0 ${dark ? "text-white" : "text-brand"} ${active ? "fill-current" : ""}`}
                       />
                       <span
-                        className={`title-face text-[clamp(2rem,min(11.5vw,7.5svh),4.5rem)] font-bold leading-none ${
+                        className={`text-[clamp(2.25rem,min(13vw,8.5svh),5rem)] font-bold leading-none tracking-[-0.035em] ${
                           active ? "underline decoration-2 underline-offset-[0.18em]" : ""
                         }`}
                       >

@@ -41,16 +41,19 @@ body {
   font-family: var(--font-text, var(--font-google-sans), system-ui, sans-serif);
 }
 
-/* Headings: a coding face, all in small letters. A heading font chosen in the dashboard replaces the face. */
-h1,
 h2,
 h3,
 .title-face {
+  font-family: var(--font-titles, inherit);
+}
+
+/* Only the large text that opens a page: a coding face, all in small letters. */
+h1 {
   font-family: var(--font-titles, var(--font-code), ui-monospace, monospace);
   letter-spacing: -0.06em;
   text-transform: lowercase;
 }
-.dash :is(h1, h2, h3):not(.title-face) {
+.dash h1 {
   font-family: inherit;
   letter-spacing: normal;
   text-transform: none;

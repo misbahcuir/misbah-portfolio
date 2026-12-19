@@ -9,7 +9,7 @@ import { Table } from "@/components/three/scenes";
 import type { Block, BlockOf, Content } from "@/lib/content";
 
 const container = "mx-auto w-full max-w-7xl px-5 sm:px-8";
-export const h2 = "text-balance text-[1.75rem] font-bold leading-[1.15] text-ink2 sm:text-4xl lg:text-[2.75rem]";
+export const h2 = "text-3xl font-bold leading-[1.1] tracking-[-0.02em] text-ink2 sm:text-4xl lg:text-5xl";
 const textLink =
   "inline-flex min-h-11 items-center gap-2 font-medium text-brand hover:text-brand-deep focus-visible:outline-2 focus-visible:outline-brand";
 const chip = "rounded-full border border-line bg-snow px-4 py-1.5 text-[15px] text-ink2";
@@ -70,7 +70,7 @@ function About({ b, cv }: { b: BlockOf<"about">; cv?: { file: string; label: str
           />
         </div>
         <div className="lg:col-span-7 lg:self-center">
-          <h2 id={`${b.id}-label`} className="text-5xl font-bold leading-none text-ink2 sm:text-6xl">
+          <h2 id={`${b.id}-label`} className="text-5xl font-bold leading-none tracking-[-0.04em] text-ink2 sm:text-6xl lg:text-7xl">
             {b.label}
           </h2>
           <div className="mt-7 space-y-5 text-xl leading-relaxed text-text2 lg:text-2xl lg:leading-relaxed">
@@ -117,7 +117,7 @@ function FactCards({ facts }: { facts: BlockOf<"about">["facts"] }) {
                 />
                 <h3 className={`text-lg font-medium lg:text-xl ${dark ? "text-white" : "text-brand-deep"}`}>{f.term}</h3>
                 <div className="lg:max-w-[68%]">
-                  <p className="title-face text-balance break-words text-[clamp(1.75rem,4.2vw,3.75rem)] font-bold leading-[1.08]">{f.value}</p>
+                  <p className="text-balance break-words text-[clamp(2.25rem,5vw,4.5rem)] font-bold leading-[1.02] tracking-[-0.035em]">{f.value}</p>
                   {f.detail && <p className={`mt-4 max-w-xl text-lg leading-relaxed lg:text-xl ${dark ? "text-white/90" : "text-text2"}`}>{f.detail}</p>}
                 </div>
               </article>
@@ -139,7 +139,7 @@ function Feature({ b }: { b: BlockOf<"feature"> }) {
         {b.questions.length > 0 && (
           <ul className="mt-8 divide-y divide-line border-y border-line">
             {b.questions.map((q, i) => (
-              <li key={i} className="title-face py-4 text-base font-medium leading-relaxed text-ink2">
+              <li key={i} className="py-4 text-lg font-medium leading-snug text-ink2">
                 {q}
               </li>
             ))}
@@ -170,7 +170,7 @@ function Papers({ b }: { b: BlockOf<"papers"> }) {
               </div>
             </div>
             <div className="min-w-0 lg:col-span-9">
-              <h3 className="break-words text-xl font-bold leading-snug text-ink2 group-hover:text-brand-deep sm:text-2xl">
+              <h3 className="break-words text-2xl font-bold leading-snug tracking-[-0.01em] text-ink2 group-hover:text-brand-deep sm:text-3xl">
                 {it.title}
               </h3>
               {it.authors && <p className="mt-4 text-text2">{it.authors}</p>}
@@ -214,7 +214,7 @@ function Highlight({ b }: { b: BlockOf<"highlight"> }) {
         <div className="grid gap-10 p-7 sm:p-10 lg:grid-cols-12 lg:p-14">
           <div className={b.figures.length ? "lg:col-span-7" : "pb-40 sm:pb-24 lg:col-span-7 lg:min-h-72 lg:pb-0"}>
             {b.when && <p className="mb-2 text-white/80">{b.when}</p>}
-            <h3 className="text-balance text-3xl font-bold leading-[1.1] sm:text-4xl lg:text-5xl">{b.title}</h3>
+            <h3 className="text-balance text-4xl font-bold leading-[1.06] tracking-[-0.03em] sm:text-5xl lg:text-6xl">{b.title}</h3>
             {b.event && <p className="mt-3 text-lg text-white/90">{b.event}</p>}
             {b.line && <p className="mt-6 max-w-lg whitespace-pre-line text-lg leading-relaxed text-white/85">{b.line}</p>}
           </div>
@@ -244,7 +244,7 @@ function Groups({ b }: { b: BlockOf<"groups"> }) {
         const wide = (Math.floor(i / 2) + i) % 2 === 0 ? "sm:bg-brand-deep sm:text-white" : "sm:bg-snow sm:text-ink2";
         return (
           <div key={i} className={`p-7 sm:last:odd:col-span-2 lg:p-12 ${phone} ${wide}`}>
-            <dt className="title-face flex items-center justify-between gap-4 text-[1.375rem] font-bold leading-tight lg:text-[1.75rem]">
+            <dt className="flex items-center justify-between gap-4 text-2xl font-bold leading-tight tracking-[-0.02em] lg:text-3xl">
               {g.title}
               <Piece aria-hidden strokeWidth={1.25} className="size-10 shrink-0 lg:size-12" />
             </dt>
@@ -347,7 +347,7 @@ function Contact({ b, wash, content }: { b: BlockOf<"contact">; wash: boolean; c
     <section id={b.id} className={`${wash ? "bg-wash" : "bg-snow"}`} aria-labelledby={`${b.id}-title`}>
       <div className={`${container} grid items-end gap-10 py-16 sm:py-24 lg:grid-cols-12 lg:py-28`}>
         <div className="lg:col-span-7">
-          <h2 id={`${b.id}-title`} className="text-balance break-words text-[clamp(2.5rem,6vw,5.5rem)] font-bold leading-none text-ink2">
+          <h2 id={`${b.id}-title`} className="text-balance break-words text-[clamp(3rem,8vw,7rem)] font-bold leading-none tracking-[-0.045em] text-ink2">
             {b.label}
           </h2>
           {b.line && <p className="mt-6 max-w-md text-xl leading-snug text-text2">{b.line}</p>}

@@ -18,7 +18,7 @@ export default function Jobs({ entries, words }: { entries: Entry[]; words: Word
             <div className="lg:col-span-5">
               <div className="lg:sticky lg:top-28">
                 <p className="font-medium text-brand-deep">{e.period}</p>
-                <h2 className="mt-2 text-balance text-[1.75rem] font-bold leading-[1.12] text-ink2 sm:text-4xl">{e.title}</h2>
+                <h2 className="mt-2 text-balance text-3xl font-bold leading-[1.08] tracking-[-0.025em] text-ink2 sm:text-5xl">{e.title}</h2>
                 <p className="mt-4 text-lg font-medium text-ink2">{e.org}</p>
                 {e.place && <p className="mt-0.5 text-text2">{e.place}</p>}
                 {e.note && <p className="mt-0.5 text-text2">{e.note}</p>}

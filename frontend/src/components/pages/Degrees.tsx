@@ -23,7 +23,7 @@ export default function Degrees({ entries, words }: { entries: Entry[]; words: W
                 }`}
               >
                 <div className="lg:col-span-5">
-                  <h2 className="text-balance text-[1.75rem] font-bold leading-[1.12] sm:text-4xl">{e.title}</h2>
+                  <h2 className="text-balance text-3xl font-bold leading-[1.08] tracking-[-0.025em] sm:text-5xl">{e.title}</h2>
                   <p className={`mt-5 text-lg font-medium ${strong ? "" : "text-brand-deep"}`}>{e.period}</p>
                 </div>
                 <div className="lg:col-span-7">
