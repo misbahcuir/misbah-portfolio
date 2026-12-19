@@ -325,7 +325,7 @@ export const WORD_FIELDS: Field[] = [
 
 export const SITE_FIELDS: Field[] = [
   { key: "name", label: "Your name", kind: "text", required: true, max: 60 },
-  { ...image, key: "avatar", label: "Small picture beside your name in the footer" },
+  { ...image, key: "avatar", label: "Your picture above your name in the footer" },
   { key: "emails", label: "Email addresses", kind: "list", add: "Add email" },
   { key: "location", label: "Location", kind: "text", max: 120 },
   { key: "phone", label: "Phone number", kind: "text", max: 30 },

@@ -41,15 +41,15 @@ export default function Footer({ site, nav }: { site: Site; nav: NavItem[] }) {
       <div className="mx-auto max-w-7xl px-5 pb-28 pt-12 sm:px-8 lg:pb-12 lg:pt-16">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
           <div className="md:col-span-2 lg:col-span-4">
-            <Link href="/" className="inline-flex min-h-14 items-center gap-4 text-2xl font-bold tracking-tight text-ink2 hover:text-brand-deep">
+            <Link href="/" className="inline-block text-2xl font-bold tracking-tight text-ink2 hover:text-brand-deep">
               {site.avatar && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={site.avatar} alt="" width={56} height={56} loading="lazy" className="size-14 rounded-full border-2 border-brand object-cover" />
+                <img src={site.avatar} alt="" width={240} height={240} loading="lazy" className="mb-5 size-[200px] rounded-3xl border-4 border-brand object-cover lg:size-60" />
               )}
               {site.name}
             </Link>
             {profiles.length > 0 && (
-              <div className="mt-5 flex flex-wrap items-center gap-3">
+              <div className="mt-3 flex flex-wrap items-center gap-3">
                 <p className="font-medium text-ink2">{site.reachLabel}</p>
                 {profiles.map((l) => (
                   <SmartLink

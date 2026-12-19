@@ -32,7 +32,7 @@ export const tabName = (c: Content, key: DocKey) => (key === "home" ? "Home page
 
 // Site details, split so each form stays short.
 const SITE_PARTS: { title: string; about: string; keys: string[] }[] = [
-  { title: "Name and footer", about: "Your name and your small picture", keys: ["name", "avatar"] },
+  { title: "Name and footer", about: "Your name and your picture at the bottom of every page", keys: ["name", "avatar"] },
   { title: "Contact details", about: "Emails, phone, location, LinkedIn and other profiles", keys: ["emails", "phone", "location", "links"] },
   { title: "CV", about: "The PDF people download", keys: ["file", "cvLabel"] },
   { title: "Google results", about: "The title and description search engines show", keys: ["seoTitle", "seoText"] },
