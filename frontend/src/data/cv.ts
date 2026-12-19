@@ -165,5 +165,7 @@ export const skills = [
 
 export const contact = {
   emails: ["misbah.strat@gmail.com", "misbah.ir@std.cu.ac.bd"],
-  location: "Chattogram, Bangladesh",
+  location: "Alaol Hall, University of Chittagong, Chattogram-4331, Bangladesh",
+  phone: "+880 1798 192029",
+  links: [{ label: "LinkedIn", link: "https://www.linkedin.com/in/misbahrumman/" }],
 };

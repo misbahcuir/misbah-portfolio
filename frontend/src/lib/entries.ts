@@ -1,6 +1,6 @@
 import { education, experience, leadership, publications, type Entry } from "@/data/cv";
 
-export type Section = "education" | "experience" | "leadership" | "publication" | "project";
+export type Section = "education" | "experience" | "leadership" | "publication" | "project" | "course" | "award";
 
 const API_URL = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
@@ -18,6 +18,8 @@ const fallback: Record<Section, Entry[]> = {
     note: p.type,
   })),
   project: [],
+  course: [],
+  award: [],
 };
 
 export async function getEntries(section: Section): Promise<Entry[]> {

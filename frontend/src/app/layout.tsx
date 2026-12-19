@@ -32,6 +32,7 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const [theme, content] = await Promise.all([getTheme(), getContent()]);
   const { pages, contact } = navItems(content);
+  const about = content.home.sections.find((b) => b.type === "about"); // its portrait signs the footer too
   const fontsHref = themeHref(theme);
 
   return (
@@ -52,7 +53,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <Navbar words={content.site} pages={pages} contact={contact} />
         <div className="flex-1">{children}</div>
-        <Footer site={content.site} nav={contact ? [...pages, contact] : pages} />
+        <Footer site={content.site} nav={contact ? [...pages, contact] : pages} photo={about?.image ?? ""} />
       </body>
     </html>
   );

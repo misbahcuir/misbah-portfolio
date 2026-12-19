@@ -1,10 +1,11 @@
 import { Suspense, type ComponentType } from "react";
-import { placesIn } from "@/components/three/districts";
-import { Books, FieldMap, Hall, Layers } from "@/components/three/scenes";
+import { Books, Briefcase, Fleet, Layers, Promotion, Trophy } from "@/components/three/scenes";
 import type { Entry } from "@/data/cv";
 import { PAGE_HREF, type Content, type EntryPage as Key, type Words } from "@/lib/content";
 import { getEntries, type Section } from "@/lib/entries";
 import { getContent } from "@/lib/getContent";
+import Awards from "./Awards";
+import Certificates from "./Certificates";
 import Degrees from "./Degrees";
 import Jobs from "./Jobs";
 import PageHero from "./PageHero";
@@ -13,13 +14,9 @@ import Projects from "./Projects";
 import { container, ExtraSections, NextPage } from "./parts";
 import Roles from "./Roles";
 
-// Two scenes are drawn from the entries themselves, so they change with the dashboard.
+// Two scenes are drawn from words in the dashboard, so they change with it.
 async function CourseBooks() {
   return <Books titles={(await getEntries("education")).flatMap((e) => e.tags ?? [])} />;
-}
-async function WorkMap() {
-  const text = (await getEntries("experience")).map((e) => [e.title, e.org, e.place, e.note, ...(e.bullets ?? [])].join(" ")).join(" ");
-  return <FieldMap places={placesIn(text)} />;
 }
 
 async function ResearchLayers() {
@@ -28,9 +25,11 @@ async function ResearchLayers() {
 
 const PAGES: Record<Key, { section: Section; List: ComponentType<{ entries: Entry[]; words: Words }>; hero: Pick<Parameters<typeof PageHero>[0], "scene" | "layout" | "dark"> }> = {
   education: { section: "education", List: Degrees, hero: { scene: <CourseBooks /> } },
-  experience: { section: "experience", List: Jobs, hero: { scene: <WorkMap />, layout: "left" } },
+  experience: { section: "experience", List: Jobs, hero: { scene: <Briefcase />, layout: "left" } },
   publications: { section: "publication", List: Papers, hero: { scene: <ResearchLayers />, dark: true } },
-  leadership: { section: "leadership", List: Roles, hero: { scene: <Hall />, layout: "wide" } },
+  leadership: { section: "leadership", List: Roles, hero: { scene: <Fleet />, layout: "wide" } },
+  courses: { section: "course", List: Certificates, hero: { scene: <Promotion /> } },
+  recognition: { section: "award", List: Awards, hero: { scene: <Trophy />, layout: "left", dark: true } },
 };
 
 async function Loaded({ page, content }: { page: Key; content: Content }) {
@@ -54,7 +53,7 @@ function Skeleton() {
   );
 }
 
-/** Academia, Experience, Research and Leadership: a 3D first screen, the entries, any extra sections, then the next page. */
+/** Every page in the menu but Contact: a 3D first screen, the entries, any extra sections, then the next page. */
 export default async function EntryPage({ page }: { page: Key }) {
   const content = await getContent();
   const { title, intro, sections } = content[page];

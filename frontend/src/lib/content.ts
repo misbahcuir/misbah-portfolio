@@ -38,6 +38,7 @@ export type Block =
 export type BlockType = Block["type"];
 export type BlockOf<T extends BlockType> = Extract<Block, { type: T }>;
 
+const linkLabel: Field = { key: "linkLabel", label: "Link text", kind: "text", max: 60 };
 const facts: Field = {
   key: "facts",
   label: "Facts",
@@ -47,9 +48,10 @@ const facts: Field = {
     { key: "term", label: "Name, such as Studying", kind: "text", max: 40 },
     { key: "value", label: "Fact", kind: "text", max: 120 },
     { key: "detail", label: "Detail", kind: "text", max: 160 },
+    { key: "linkLabel", label: "Button text", kind: "text", max: 60 },
+    link,
   ],
 };
-const linkLabel: Field = { key: "linkLabel", label: "Link text", kind: "text", max: 60 };
 
 /** homeOnly sections are drawn for the home page; the rest can be added to any page. */
 export const BLOCKS: Record<BlockType, { name: string; about: string; homeOnly?: boolean; fields: Field[] }> = {
@@ -208,6 +210,7 @@ export type Site = {
   tagline: string;
   emails: string[];
   location: string;
+  phone: string;
   links: Link[];
   file: string;
   cvLabel: string;
@@ -220,15 +223,19 @@ export type Words = {
   homeLabel: string;
   menuLabel: string;
   cvButton: string;
+  connectLabel: string;
+  madeLabel: string;
+  reachLabel: string;
   moreLabel: string;
   paperLabel: string;
+  certificateLabel: string;
   thesisLabel: string;
   nextLabel: string;
   emptyText: string;
   missingTitle: string;
   missingButton: string;
 };
-export type Fact = { term: string; value: string; detail: string };
+export type Fact = { term: string; value: string; detail: string; linkLabel?: string; link?: string };
 export type Hero = { title: string; line: string; buttons: Link[] };
 export type Home = { hero: Hero; sections: Block[] };
 export type Page = { label: string; title: string; intro: string; inMenu: boolean; sections: Block[] };
@@ -248,7 +255,9 @@ export type FormWords = {
   offlineText: string;
 };
 export type ContactPage = Page & FormWords;
-export type EntryPage = "education" | "experience" | "publications" | "leadership";
+/** The pages that show a list of entries, in the order of the menu. */
+export const ENTRY_PAGES = ["education", "experience", "publications", "leadership", "courses", "recognition"] as const;
+export type EntryPage = (typeof ENTRY_PAGES)[number];
 export type Content = { site: Site; home: Home; contact: ContactPage; publications: ResearchPage } & Record<Exclude<EntryPage, "publications">, Page>;
 export type DocKey = keyof Content;
 
@@ -299,8 +308,12 @@ export const WORD_FIELDS: Field[] = [
   word("homeLabel", "Home in the menu", 30),
   word("menuLabel", "Menu button on phones", 20),
   word("cvButton", "CV button in About me"),
+  word("connectLabel", "Profile button in About me, before the profile's name"),
+  word("madeLabel", "Words beside your picture in the footer", 60),
+  word("reachLabel", "Words above your profile icons in the footer"),
   word("moreLabel", "Link on a degree, position or role"),
   word("paperLabel", "Link on a paper"),
+  word("certificateLabel", "Link on a course"),
   word("thesisLabel", "Word above a thesis title"),
   word("nextLabel", "Word above the next page's name"),
   word("emptyText", "Text on a page with nothing added yet", 120),
@@ -313,9 +326,10 @@ export const SITE_FIELDS: Field[] = [
   { key: "tagline", label: "Line under your name in the footer", kind: "text", max: 120 },
   { key: "emails", label: "Email addresses", kind: "list", add: "Add email" },
   { key: "location", label: "Location", kind: "text", max: 120 },
+  { key: "phone", label: "Phone number", kind: "text", max: 30 },
   {
     key: "links",
-    label: "Profiles, such as LinkedIn or ORCID",
+    label: "Profiles, such as LinkedIn or Facebook. The first one is the button in About me",
     kind: "items",
     add: "Add profile",
     fields: [{ key: "label", label: "Name", kind: "text", required: true, max: 40 }, link],
@@ -335,6 +349,8 @@ export const PAGE_HREF: Record<EntryPage | "contact", string> = {
   experience: "/experience",
   publications: "/publications",
   leadership: "/leadership",
+  courses: "/courses",
+  recognition: "/recognition",
   contact: "/contact",
 };
 
@@ -349,7 +365,8 @@ export const DEFAULT_CONTENT: Content = {
     tagline: "International Relations graduate",
     emails: contact.emails,
     location: contact.location,
-    links: [],
+    phone: contact.phone,
+    links: contact.links,
     file: "/RESUME_MISBAH.pdf",
     cvLabel: "CV",
     seoTitle: "Misbah Uddin, International Relations researcher",
@@ -359,8 +376,12 @@ export const DEFAULT_CONTENT: Content = {
     homeLabel: "Home",
     menuLabel: "Menu",
     cvButton: "Download CV",
+    connectLabel: "Connect on",
+    madeLabel: "Made with love by Misbah",
+    reachLabel: "Connect with me",
     moreLabel: "Learn more",
     paperLabel: "Read the paper",
+    certificateLabel: "See the certificate",
     thesisLabel: "Thesis",
     nextLabel: "Next",
     emptyText: "Nothing here yet.",
@@ -372,7 +393,7 @@ export const DEFAULT_CONTENT: Content = {
       title: "If artificial intelligence starts a war, who is responsible?",
       line: "I'm Misbah Uddin. I research global AI governance, and I founded the Initiative for Global AI Cooperation.",
       buttons: [
-        { label: "Contact", link: "/contact" },
+        { label: "Connect", link: "/contact" },
         { label: "About me", link: "#about" },
       ],
     },
@@ -386,10 +407,10 @@ export const DEFAULT_CONTENT: Content = {
           "I am an International Relations graduate from the University of Chittagong. I want to understand how states can agree on rules for AI, and what those rules mean for countries like Bangladesh.",
         ],
         facts: [
-          { term: "Position", value: "Research Assistant", detail: "Hong Kong Research Center for Asian Studies, Bangladesh Center" },
-          { term: "Founder", value: "Initiative for Global AI Cooperation", detail: "I founded it to support cooperation between countries on artificial intelligence." },
-          { term: "Research", value: "Global AI governance", detail: "Geopolitics of AI, critical minerals" },
-          { term: "Education", value: "International Relations graduate", detail: "University of Chittagong" },
+          { term: "Position", value: "Research Assistant", detail: "Hong Kong Research Center for Asian Studies, Bangladesh Center", linkLabel: "Explore my experience", link: "/experience" },
+          { term: "Founder", value: "Initiative for Global AI Cooperation", detail: "I founded it to support cooperation between countries on artificial intelligence.", linkLabel: "Explore my leadership", link: "/leadership" },
+          { term: "Research", value: "Global AI governance", detail: "Geopolitics of AI, critical minerals", linkLabel: "Explore my research projects", link: "/publications#projects" },
+          { term: "Education", value: "International Relations graduate", detail: "University of Chittagong", linkLabel: "Explore my academia", link: "/education" },
         ],
         image: "",
       },
@@ -543,9 +564,19 @@ export const DEFAULT_CONTENT: Content = {
     title: "Organizing, building, and communicating research",
     intro: "Conferences, student research communities, and public-facing analysis of global politics.",
   }),
+  courses: page({
+    label: "Courses",
+    title: "Courses and activities I have completed",
+    intro: "Training, workshops and extracurricular work outside my degrees.",
+  }),
+  recognition: page({
+    label: "Recognition",
+    title: "Awards and recognition",
+    intro: "Awards, scholarships and honours I have received.",
+  }),
   contact: {
     ...page({
-      label: "Contact",
+      label: "Connect",
       title: "Get in touch",
       intro: "For research collaboration, conference or editorial enquiries, or just to say hello.",
     }),
@@ -617,7 +648,8 @@ export function mergeContent(raw: unknown): Content {
       sections: tidyBlocks(saved.publications.sections),
     };
   }
-  for (const key of ["education", "experience", "leadership"] as const) {
+  for (const key of ENTRY_PAGES) {
+    if (key === "publications") continue; // has fields of its own, above
     const s = saved[key];
     if (isObject(s)) out[key] = { ...(over(PAGE_FIELDS, out[key], s) as Page), sections: tidyBlocks(s.sections) };
   }
@@ -640,7 +672,7 @@ export type NavItem = { href: string; label: string };
 export function navItems(c: Content): { pages: NavItem[]; contact: NavItem | null } {
   const item = (key: EntryPage | "contact") => ({ href: PAGE_HREF[key], label: c[key].label });
   return {
-    pages: (["education", "experience", "publications", "leadership"] as const).filter((k) => c[k].inMenu).map(item),
+    pages: ENTRY_PAGES.filter((k) => c[k].inMenu).map(item),
     contact: c.contact.inMenu ? item("contact") : null,
   };
 }

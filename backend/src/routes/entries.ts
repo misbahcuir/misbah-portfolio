@@ -4,7 +4,7 @@ import { imageUrl } from "../storage.js";
 
 const router = Router();
 
-export const SECTIONS = ["education", "experience", "leadership", "publication", "project"] as const;
+export const SECTIONS = ["education", "experience", "leadership", "publication", "project", "course", "award"] as const;
 export const COLUMNS = "id, section, title, org, place, period, note, bullets, tags, link, image_key, sort_order";
 
 export type EntryRow = {

@@ -17,6 +17,8 @@ export const ENTRY_KINDS: { section: Section; name: string; one: string; page: E
   { section: "education", name: "Academia", one: "degree", page: "education" },
   { section: "experience", name: "Experience", one: "position", page: "experience" },
   { section: "leadership", name: "Leadership", one: "role", page: "leadership" },
+  { section: "course", name: "Courses", one: "course", page: "courses" },
+  { section: "award", name: "Recognition", one: "award", page: "recognition" },
 ];
 export const isSection = (v: string): v is Section => ENTRY_KINDS.some((k) => k.section === v);
 const kindOf = (section: Section) => ENTRY_KINDS.find((k) => k.section === section)!;
@@ -28,6 +30,14 @@ const LABELS: Record<Section, { title: string; org: string; place: string; perio
   leadership: { title: "Role", org: "Organization", place: "Location", period: "Dates", note: "Note" },
   publication: { title: "Paper title", org: "Venue or journal", place: "Authors", period: "Date", note: "Type, such as Conference paper" },
   project: { title: "Project title", org: "Institution or partners", place: "", period: "Dates", note: "Status, such as In progress" },
+  course: { title: "Course or activity", org: "Platform or institution", place: "Place", period: "Date completed", note: "Note, such as a grade or number of hours" },
+  award: { title: "Award", org: "Organization that gave it", place: "Place", period: "Date", note: "Note, such as the level or prize" },
+};
+
+const ABOUT: Partial<Record<Section, string>> = {
+  project: "About the project, one paragraph per line",
+  course: "What it covered, one point per line",
+  award: "What it was for, one point per line",
 };
 
 export default function Entries({ section }: { section: Section }) {
@@ -186,7 +196,6 @@ function EntryEditor({
   const { confirm } = useFeedback();
   const L = LABELS[section];
   const { one } = kindOf(section);
-  const isProject = section === "project";
   const isPub = section === "publication";
   const isDegree = section === "education";
   const [degree] = useState(() => readDegree(entry ?? {}));
@@ -322,7 +331,7 @@ function EntryEditor({
           <>
             <div>
               <label htmlFor="e-bullets" className={labelText}>
-                {isProject ? "About the project, one paragraph per line" : "What you did, one point per line"}
+                {ABOUT[section] ?? "What you did, one point per line"}
               </label>
               <textarea id="e-bullets" name="bullets" rows={6} defaultValue={entry?.bullets?.join("\n")} className={field} />
             </div>

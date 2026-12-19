@@ -4,6 +4,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { Tilt3D } from "@/components/home/Scroll3D";
 import Seats from "@/components/home/Seats";
 import { PIECES } from "@/components/pieces";
+import ProfileIcon from "@/components/ProfileIcon";
 import SmartLink from "@/components/SmartLink";
 import { Table } from "@/components/three/scenes";
 import type { Block, BlockOf, Content } from "@/lib/content";
@@ -55,7 +56,32 @@ export function Chapter({ wash, block, children }: { wash: boolean; block: Block
   );
 }
 
-function About({ b, cv }: { b: BlockOf<"about">; cv?: { file: string; label: string } }) {
+type Extras = { cv?: { file: string; label: string }; profile?: { text: string; link: string } };
+
+/** A pill whose round badge carries the site's mark. Pointing at it spreads the badge's colour over the whole button. */
+function ProfileButton({ text, link }: { text: string; link: string }) {
+  return (
+    <SmartLink
+      href={link}
+      className="group btn-step relative isolate inline-flex min-h-14 items-center gap-3 overflow-hidden rounded-full border border-brand bg-snow py-1.5 pl-1.5 pr-6 font-medium text-brand-deep hover:text-white focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+    >
+      <span className="relative grid size-11 shrink-0 place-items-center text-white">
+        <span
+          aria-hidden
+          className="absolute inset-0 -z-10 rounded-full bg-brand-deep transition-transform duration-500 ease-out group-hover:scale-[14] group-focus-visible:scale-[14] motion-reduce:transition-none"
+        />
+        <ProfileIcon href={link} className="size-5" />
+      </span>
+      {text}
+      <ArrowUpRight
+        aria-hidden
+        className="size-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none"
+      />
+    </SmartLink>
+  );
+}
+
+function About({ b, cv, profile }: { b: BlockOf<"about"> } & Extras) {
   return (
     <>
       <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">
@@ -78,14 +104,19 @@ function About({ b, cv }: { b: BlockOf<"about">; cv?: { file: string; label: str
               <p key={i}>{p}</p>
             ))}
           </div>
-          {cv?.file && (
-            <a
-              href={cv.file}
-              className="btn-step mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-brand px-6 font-medium text-white hover:bg-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-            >
-              <Download className="size-4" aria-hidden />
-              {cv.label}
-            </a>
+          {(cv?.file || profile) && (
+            <div className="mt-8 flex flex-wrap gap-3">
+              {cv?.file && (
+                <a
+                  href={cv.file}
+                  className="btn-step inline-flex min-h-14 items-center gap-2 rounded-full bg-brand px-6 font-medium text-white hover:bg-brand-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
+                >
+                  <Download className="size-4" aria-hidden />
+                  {cv.label}
+                </a>
+              )}
+              {profile && <ProfileButton {...profile} />}
+            </div>
           )}
         </div>
       </div>
@@ -119,6 +150,17 @@ function FactCards({ facts }: { facts: BlockOf<"about">["facts"] }) {
                 <div className="lg:max-w-[68%]">
                   <p className="text-balance break-words text-[clamp(2.25rem,5vw,4.5rem)] font-bold leading-[1.02] tracking-[-0.035em]">{f.value}</p>
                   {f.detail && <p className={`mt-4 max-w-xl text-lg leading-relaxed lg:text-xl ${dark ? "text-white/90" : "text-text2"}`}>{f.detail}</p>}
+                  {f.link && f.linkLabel && (
+                    <SmartLink
+                      href={f.link}
+                      className={`btn-step mt-7 inline-flex min-h-12 items-center gap-2 rounded-full px-5 text-[15px] font-medium focus-visible:outline-2 focus-visible:outline-offset-2 sm:px-6 sm:text-base ${
+                        dark ? "bg-white text-brand-deep hover:bg-brand-soft focus-visible:outline-white" : "bg-brand text-white hover:bg-brand-deep focus-visible:outline-brand"
+                      }`}
+                    >
+                      {f.linkLabel}
+                      <ArrowRight className="arrow-nudge size-4" aria-hidden />
+                    </SmartLink>
+                  )}
                 </div>
               </article>
             </Tilt3D>
@@ -382,10 +424,10 @@ function Contact({ b, wash, content }: { b: BlockOf<"contact">; wash: boolean; c
 }
 
 /** What a section shows inside its frame. */
-export function inner(b: Exclude<Block, { type: "contact" }>, cv?: { file: string; label: string }) {
+export function inner(b: Exclude<Block, { type: "contact" }>, extras: Extras = {}) {
   switch (b.type) {
     case "about":
-      return <About b={b} cv={cv} />;
+      return <About b={b} {...extras} />;
     case "feature":
       return <Feature b={b} />;
     case "papers":
@@ -415,6 +457,9 @@ export function inner(b: Exclude<Block, { type: "contact" }>, cv?: { file: strin
 
 /** The home page's sections, in the order set in the dashboard. */
 export default function HomeBlocks({ content }: { content: Content }) {
+  const { site } = content;
+  const first = site.links.find((l) => l.label && l.link);
+  const profile = first && { text: `${site.connectLabel} ${first.label}`.trim(), link: first.link };
   return content.home.sections
     .filter((b) => !b.hidden)
     .map((b, i) =>
@@ -422,7 +467,7 @@ export default function HomeBlocks({ content }: { content: Content }) {
         <Contact key={b.id} b={b} wash={i % 2 === 1} content={content} />
       ) : (
         <Chapter key={b.id} wash={i % 2 === 1} block={b}>
-          {inner(b, { file: content.site.file, label: content.site.cvButton })}
+          {inner(b, { cv: { file: site.file, label: site.cvButton }, profile })}
         </Chapter>
       ),
     );

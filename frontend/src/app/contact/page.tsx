@@ -1,8 +1,9 @@
-import { ArrowUpRight, Mail, MapPin } from "lucide-react";
+import { Mail, MapPin, Phone } from "lucide-react";
 import ContactForm from "@/components/ContactForm";
 import { container, ExtraSections } from "@/components/pages/parts";
 import PageHero from "@/components/pages/PageHero";
-import SmartLink from "@/components/SmartLink";
+import ProfileIcon from "@/components/ProfileIcon";
+import SmartLink, { telLink } from "@/components/SmartLink";
 import { Plane } from "@/components/three/scenes";
 import { getContent, pageMetadata } from "@/lib/getContent";
 
@@ -35,10 +36,18 @@ export default async function ContactPage() {
               </a>
             </li>
           ))}
+          {site.phone && (
+            <li>
+              <a href={telLink(site.phone)} className={row}>
+                <Phone className="size-5 shrink-0 text-brand" aria-hidden />
+                {site.phone}
+              </a>
+            </li>
+          )}
           {links.map((l, i) => (
             <li key={i}>
               <SmartLink href={l.link} className={row}>
-                <ArrowUpRight className="size-5 shrink-0 text-brand" aria-hidden />
+                <ProfileIcon href={l.link} className="size-5 shrink-0 text-brand" />
                 {l.label}
               </SmartLink>
             </li>

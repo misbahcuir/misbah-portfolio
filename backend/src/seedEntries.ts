@@ -1,8 +1,8 @@
 import { readFile } from "node:fs/promises";
 import { pool } from "./db.js";
 
-// Loads data/entries.json (exported from the original CV content) when the table is empty.
-const { rows } = await pool.query("SELECT count(*)::int AS n FROM entries");
+// Loads data/entries.json (exported from the original CV content) when the table is empty. The sample course, award and project come from a migration and don't count.
+const { rows } = await pool.query("SELECT count(*)::int AS n FROM entries WHERE section NOT IN ('course', 'award', 'project')");
 if (rows[0].n > 0) {
   console.log("entries already seeded");
 } else {

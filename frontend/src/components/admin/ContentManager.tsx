@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import {
   BLOCKS,
+  ENTRY_PAGES,
   FORM_FIELDS,
   HERO_FIELDS,
   PAGE_HREF,
@@ -25,14 +26,14 @@ import FieldsEditor from "./FieldsEditor";
 import { Button, ErrorNote, Loading, Modal, Tabs, errorText, iconBtn, panel, useFeedback } from "./ui";
 
 // In the website's own order.
-export const TABS: DocKey[] = ["home", "education", "experience", "publications", "leadership", "contact", "site"];
+export const TABS: DocKey[] = ["home", ...ENTRY_PAGES, "contact", "site"];
 export const isTab = (v: string): v is DocKey => (TABS as string[]).includes(v);
 export const tabName = (c: Content, key: DocKey) => (key === "home" ? "Home page" : key === "site" ? "Site details" : c[key].label);
 
 // Site details, split so each form stays short.
 const SITE_PARTS: { title: string; about: string; keys: string[] }[] = [
   { title: "Name and footer", about: "Your name at the top, the line at the bottom", keys: ["name", "tagline"] },
-  { title: "Contact details", about: "Emails, location, LinkedIn and other profiles", keys: ["emails", "location", "links"] },
+  { title: "Contact details", about: "Emails, phone, location, LinkedIn and other profiles", keys: ["emails", "phone", "location", "links"] },
   { title: "CV", about: "The PDF people download", keys: ["file", "cvLabel"] },
   { title: "Google results", about: "The title and description search engines show", keys: ["seoTitle", "seoText"] },
   { title: "Small words", about: "Menu, buttons, links and messages used across the site", keys: WORD_FIELDS.map((f) => f.key) },

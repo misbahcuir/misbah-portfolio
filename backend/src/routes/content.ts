@@ -2,7 +2,7 @@ import { Router } from "express";
 import { pool } from "../db.js";
 import { uploadPrefix } from "../storage.js";
 
-export const DOCS = ["site", "home", "education", "experience", "publications", "leadership", "contact"] as const;
+export const DOCS = ["site", "home", "education", "experience", "publications", "leadership", "courses", "recognition", "contact"] as const;
 export type DocKey = (typeof DOCS)[number];
 export const isDoc = (v: string): v is DocKey => (DOCS as readonly string[]).includes(v);
 

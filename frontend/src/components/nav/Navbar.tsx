@@ -45,7 +45,7 @@ export default function Navbar({ words, pages, contact }: { words: Words; pages:
       {/* Desktop: a rounded bar that floats over the page. */}
       <nav
         aria-label="Main"
-        className="fixed inset-x-8 top-4 mx-auto hidden h-16 max-w-6xl items-center justify-between gap-6 rounded-full border border-line bg-snow pl-7 pr-2.5 shadow-[0_12px_32px_-14px_rgb(15_27_29/0.4)] lg:flex"
+        className="fixed inset-x-8 top-4 mx-auto hidden h-16 max-w-6xl items-center justify-between gap-4 rounded-full border border-line bg-snow pl-7 pr-2.5 shadow-[0_12px_32px_-14px_rgb(15_27_29/0.4)] lg:flex"
       >
         <Link
           href="/"
@@ -60,7 +60,7 @@ export default function Navbar({ words, pages, contact }: { words: Words; pages:
               <Link
                 href={item.href}
                 aria-current={isActive(item.href) ? "page" : undefined}
-                className={`rounded-full px-4 py-2 text-[15px] transition-colors focus-visible:outline-2 focus-visible:outline-brand ${
+                className={`rounded-full px-2.5 py-2 text-[15px] xl:px-4 transition-colors focus-visible:outline-2 focus-visible:outline-brand ${
                   isActive(item.href) ? "bg-brand-soft text-brand-deep" : "text-text2 hover:text-brand"
                 }`}
               >

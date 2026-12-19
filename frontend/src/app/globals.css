@@ -193,6 +193,27 @@ h1 {
   }
 }
 
+/* The heart in the footer. */
+@keyframes heartbeat {
+  0%,
+  40%,
+  100% {
+    transform: scale(1);
+  }
+  12%,
+  30% {
+    transform: scale(1.16);
+  }
+  20% {
+    transform: scale(1.02);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .heartbeat {
+    animation: heartbeat 1.8s ease-in-out infinite;
+  }
+}
+
 /* Dashboard: the editor slides in from the side (full screen on a phone). */
 @keyframes admin-sheet-in {
   from {
