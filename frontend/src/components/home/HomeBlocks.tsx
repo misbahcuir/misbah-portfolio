@@ -65,7 +65,7 @@ function About({ b, name, cv, profile }: { b: BlockOf<"about"> } & Extras) {
         <div className="relative aspect-square overflow-hidden rounded-3xl border-[6px] border-brand bg-snow lg:col-span-5 lg:aspect-auto lg:min-h-[32rem]">
           <img
             src={b.image || "/portrait-828.webp"}
-            srcSet={b.image ? undefined : "/portrait-480.webp 480w, /portrait-828.webp 828w, /portrait-1365.webp 1365w"}
+            srcSet={b.image ? undefined : "/portrait-480.webp 480w, /portrait-660.webp 660w, /portrait-828.webp 828w, /portrait-1365.webp 1365w"}
             sizes="(min-width: 1280px) 30rem, (min-width: 1024px) 40vw, 100vw"
             alt={name ? `Portrait of ${name}` : "Portrait"}
             loading="lazy"
@@ -134,7 +134,7 @@ function FactCards({ facts }: { facts: BlockOf<"about">["facts"] }) {
                   <h3 className={`text-base sm:text-lg font-medium lg:text-xl ${dark ? "text-white" : "text-brand-deep"}`}>{f.term}</h3>
                   <div className={f.image ? "" : "lg:max-w-[68%]"}>
                     <p className="text-balance break-words text-[clamp(1.5rem,3.6vw,3.25rem)] font-bold leading-[1.08] tracking-[-0.035em]">{f.value}</p>
-                    <Rich text={f.detail} className={`mt-4 max-w-xl text-base sm:text-lg leading-relaxed lg:text-xl ${dark ? "text-white/90" : "text-text2"}`} />
+                    <Rich text={f.detail} className={`mt-4 max-w-xl text-base sm:text-lg leading-relaxed lg:text-xl ${dark ? "text-white" : "text-text2"}`} />
                     {f.link && f.linkLabel && (
                       <SmartLink
                         href={f.link}

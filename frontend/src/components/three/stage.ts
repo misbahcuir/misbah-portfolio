@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { TAG } from "@/components/three/tag";
 
 export type Palette = { brand: THREE.Color; deep: THREE.Color; soft: THREE.Color; ink: THREE.Color; white: THREE.Color };
 export type Ctx = {
@@ -29,11 +30,15 @@ export const ease = (t: number, delay: number, duration = 0.9) => {
 
 const FOV = 28;
 
+/** Lets the browser answer a tap or a scroll between two pieces of setup. */
+const pause = () => new Promise<void>((done) => setTimeout(done));
+
 /**
  * Runs one 3D scene inside the box that Scene.tsx draws: light, shadow, camera fit, dragging, and a pause button.
- * It fills the nearest positioned parent and draws only while on screen.
+ * It fills the nearest positioned parent and draws only while on screen. It is set up in pieces, with the shaders made
+ * in the background, so the page never stands still.
  */
-export function mount(box: HTMLElement, build: Build) {
+export async function mount(box: HTMLElement, build: Build, canvas: HTMLCanvasElement, context: WebGL2RenderingContext) {
   const el = box.querySelector<HTMLElement>("[data-canvas]");
   const tagBox = box.querySelector<HTMLElement>("[data-tags]");
   const button = box.querySelector("button");
@@ -41,19 +46,15 @@ export function mount(box: HTMLElement, build: Build) {
   const name = box.dataset.name ?? "";
   let paused = false;
 
-  let renderer: THREE.WebGLRenderer;
-  try {
-    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "low-power" });
-  } catch {
-    return; // no WebGL: the page reads fine without the scene
-  }
-  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  const renderer = new THREE.WebGLRenderer({ canvas, context, antialias: true, alpha: true });
+  renderer.debug.checkShaderErrors = import.meta.env.DEV; // the check makes the page wait for the graphics card
+  let sharpness = Math.min(2, window.devicePixelRatio || 1);
+  renderer.setPixelRatio(sharpness);
   renderer.shadowMap.enabled = true;
-  const canvas = renderer.domElement;
   canvas.style.cssText = "width:100%;height:100%;display:block";
   canvas.setAttribute("role", "img");
   canvas.setAttribute("aria-label", name);
-  el.appendChild(canvas);
+  await pause();
 
   const css = getComputedStyle(document.documentElement);
   const read = (v: string, fallback: string) => new THREE.Color(css.getPropertyValue(v).trim() || fallback);
@@ -72,6 +73,7 @@ export function mount(box: HTMLElement, build: Build) {
   const env = pmrem.fromScene(room, 0.04);
   scene.environment = env.texture;
   scene.environmentIntensity = 0.32;
+  await pause();
   const sun = new THREE.DirectionalLight(0xffffff, 1.9);
   sun.position.set(-4, 8, 6);
   sun.castShadow = true;
@@ -95,8 +97,7 @@ export function mount(box: HTMLElement, build: Build) {
     label: (text, at) => {
       const node = document.createElement("span");
       node.textContent = text;
-      node.className =
-        "absolute left-0 top-0 whitespace-nowrap rounded-full border border-line bg-snow/95 px-2 py-0.5 text-[11px] sm:px-2.5 sm:text-[13px] font-medium text-ink2 shadow-sm";
+      node.className = TAG;
       tagBox.appendChild(node);
       labels.push({ node, at, lift: -1, x: 0, y: 0 });
     },
@@ -112,6 +113,9 @@ export function mount(box: HTMLElement, build: Build) {
   controls.minPolarAngle = Math.PI * 0.12;
   controls.maxPolarAngle = Math.PI * 0.52;
   canvas.style.touchAction = "pan-y"; // a finger moving down scrolls the page
+  await pause();
+  await renderer.compileAsync(scene, camera);
+  el.appendChild(canvas);
 
   let w = 0;
   let h = 0;
@@ -159,7 +163,18 @@ export function mount(box: HTMLElement, build: Build) {
 
   let raf = 0;
   let last = 0;
+  let frames = 0;
+  let since = 0;
   const loop = (now: number) => {
+    // A device that can't keep up draws fewer pixels, so the page stays smooth.
+    if (++frames === 40) {
+      if (now - since > 40 * 24 && sharpness > 1) {
+        renderer.setPixelRatio((sharpness = Math.max(1, sharpness * 0.75)));
+        resize();
+      }
+      frames = 0;
+    }
+    if (!frames) since = now;
     if (!paused && !reduce) time += Math.min(0.05, Math.max(0, (now - last) / 1000));
     last = now;
     pointer.lerp(aim, 0.06);
@@ -171,7 +186,8 @@ export function mount(box: HTMLElement, build: Build) {
   const io = new IntersectionObserver(([e]) => {
     cancelAnimationFrame(raf);
     if (!e.isIntersecting) return;
-    last = performance.now();
+    last = since = performance.now();
+    frames = 0;
     raf = requestAnimationFrame(loop);
   });
   io.observe(el);
