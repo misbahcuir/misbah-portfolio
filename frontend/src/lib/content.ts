@@ -369,7 +369,7 @@ export const DEFAULT_CONTENT: Content = {
   },
   home: {
     hero: {
-      title: "When artificial intelligence gets it wrong, who answers?",
+      title: "If artificial intelligence starts a war, who is responsible?",
       line: "I'm Misbah Uddin. I research global AI governance, and I founded the Initiative for Global AI Cooperation.",
       buttons: [
         { label: "Contact", link: "/contact" },
