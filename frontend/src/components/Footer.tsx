@@ -4,6 +4,7 @@ import { Mail, MapPin, Phone } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import ProfileButton from "@/components/ProfileButton";
 import ProfileIcon from "@/components/ProfileIcon";
 import SmartLink, { telLink } from "@/components/SmartLink";
 import type { NavItem, Site } from "@/lib/content";
@@ -14,7 +15,7 @@ const icon = "size-[18px] shrink-0 text-brand";
 export default function Footer({ site, nav }: { site: Site; nav: NavItem[] }) {
   if (usePathname().startsWith("/admin")) return null;
 
-  const profiles = site.links.filter((l) => l.label && l.link);
+  const [first, ...others] = site.links.filter((l) => l.label && l.link);
   const reach: ReactNode[] = [
     site.location && (
       <p className="flex items-start gap-3 py-2 text-text2">
@@ -40,18 +41,18 @@ export default function Footer({ site, nav }: { site: Site; nav: NavItem[] }) {
     <footer className="bg-wash">
       <div className="mx-auto max-w-7xl px-5 pb-28 pt-12 sm:px-8 lg:pb-12 lg:pt-16">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-12 lg:gap-8">
-          <div className="md:col-span-2 lg:col-span-4">
-            <Link href="/" className="inline-block text-2xl font-bold tracking-tight text-ink2 hover:text-brand-deep">
+          <div className="w-60 md:col-span-2 lg:col-span-4">
+            <Link href="/" className="block text-center text-2xl font-bold tracking-tight text-ink2 hover:text-brand-deep">
               {site.avatar && (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={site.avatar} alt="" width={240} height={240} loading="lazy" className="mb-5 size-[200px] rounded-3xl border-4 border-brand object-cover lg:size-60" />
+                <img src={site.avatar} alt="" width={240} height={240} loading="lazy" className="mb-4 size-60 rounded-3xl border-4 border-brand object-cover" />
               )}
               {site.name}
             </Link>
-            {profiles.length > 0 && (
-              <div className="mt-3 flex flex-wrap items-center gap-3">
-                <p className="font-medium text-ink2">{site.reachLabel}</p>
-                {profiles.map((l) => (
+            {first && <ProfileButton text={site.reachLabel} link={first.link} className="mt-4 w-full justify-center gap-2! whitespace-nowrap pr-4!" />}
+            {others.length > 0 && (
+              <div className="mt-3 flex flex-wrap justify-center gap-3">
+                {others.map((l) => (
                   <SmartLink
                     key={l.link}
                     href={l.link}

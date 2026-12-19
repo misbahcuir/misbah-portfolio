@@ -312,7 +312,7 @@ export const WORD_FIELDS: Field[] = [
   word("scrollLabel", "Words at the bottom of every first screen", 40),
   word("cvButton", "CV button in About me"),
   word("connectLabel", "Profile button in About me, before the profile's name"),
-  word("reachLabel", "Words beside your profile icons in the footer"),
+  word("reachLabel", "Button under your name in the footer. It opens your first profile"),
   word("moreLabel", "Link on a degree, position or role"),
   word("paperLabel", "Link on a paper"),
   word("certificateLabel", "Link on an activity"),

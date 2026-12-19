@@ -5,7 +5,7 @@ import { Tilt3D } from "@/components/home/Scroll3D";
 import Seats from "@/components/home/Seats";
 import { PIECES } from "@/components/pieces";
 import { SidePhoto } from "@/components/pages/cards";
-import ProfileIcon from "@/components/ProfileIcon";
+import ProfileButton from "@/components/ProfileButton";
 import Rich, { RichLine } from "@/components/Rich";
 import SmartLink from "@/components/SmartLink";
 import { Table } from "@/components/three/scenes";
@@ -59,29 +59,6 @@ export function Chapter({ wash, block, children }: { wash: boolean; block: Block
 }
 
 type Extras = { cv?: { file: string; label: string }; profile?: { text: string; link: string } };
-
-/** A pill whose round badge carries the site's mark. Pointing at it spreads the badge's colour over the whole button. */
-function ProfileButton({ text, link }: { text: string; link: string }) {
-  return (
-    <SmartLink
-      href={link}
-      className="group btn-step relative isolate inline-flex min-h-14 items-center gap-3 overflow-hidden rounded-full border border-brand bg-snow py-1.5 pl-1.5 pr-6 font-medium text-brand-deep hover:text-white focus-visible:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand"
-    >
-      <span className="relative grid size-11 shrink-0 place-items-center text-white">
-        <span
-          aria-hidden
-          className="absolute inset-0 -z-10 rounded-full bg-brand-deep transition-transform duration-500 ease-out group-hover:scale-[14] group-focus-visible:scale-[14] motion-reduce:transition-none"
-        />
-        <ProfileIcon href={link} className="size-5" />
-      </span>
-      {text}
-      <ArrowUpRight
-        aria-hidden
-        className="size-4 transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none"
-      />
-    </SmartLink>
-  );
-}
 
 function About({ b, cv, profile }: { b: BlockOf<"about"> } & Extras) {
   return (
