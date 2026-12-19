@@ -1,7 +1,4 @@
-"use client";
-
 import { CirclePlus, ExternalLink, House, Inbox, Palette, SquarePen, UserRound, type LucideIcon } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { api, ApiError, SIGNED_OUT } from "@/lib/api";
 import AccountPanel from "./AccountPanel";
@@ -41,7 +38,6 @@ export default function Dashboard() {
 }
 
 function Shell() {
-  const router = useRouter();
   const hash = useSyncExternalStore(subscribe, readHash, () => "");
   const [name, sub = ""] = hash.split("/");
   const view = VIEWS.find((v) => v.id === name) ?? VIEWS[0];
@@ -63,12 +59,12 @@ function Shell() {
   }, [setMessages, setUser]);
 
   useEffect(() => {
-    const toLogin = () => router.replace("/admin/login");
+    const toLogin = () => window.location.replace("/admin/login");
     window.addEventListener(SIGNED_OUT, toLogin);
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
     return () => window.removeEventListener(SIGNED_OUT, toLogin);
-  }, [load, router]);
+  }, [load]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -76,7 +72,7 @@ function Shell() {
 
   async function signOut() {
     await api("/api/admin/logout", { method: "POST" }).catch(() => null);
-    router.replace("/admin/login");
+    window.location.replace("/admin/login");
   }
 
   if (!user) {

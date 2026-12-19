@@ -7,7 +7,6 @@ import SmartLink from "@/components/SmartLink";
 
 /** A photo set in the dashboard, cropped to fill the box given by `className`. */
 export function Photo({ src, alt, className = "" }: { src: string; alt: string; className?: string }) {
-  // eslint-disable-next-line @next/next/no-img-element
   return <img src={src} alt={alt} loading="lazy" className={`object-cover ${className}`} />;
 }
 

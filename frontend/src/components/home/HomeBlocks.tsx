@@ -1,14 +1,13 @@
 import { ArrowRight, ArrowUpRight, Download, FileText } from "lucide-react";
-import Image from "next/image";
 import type { CSSProperties, ReactNode } from "react";
-import { Tilt3D } from "@/components/home/Scroll3D";
+import { Tilt3D } from "@/components/home/Tilt3D";
 import Seats from "@/components/home/Seats";
 import { PIECES } from "@/components/pieces";
 import { SidePhoto } from "@/components/pages/cards";
 import ProfileButton from "@/components/ProfileButton";
 import Rich, { RichLine } from "@/components/Rich";
 import SmartLink from "@/components/SmartLink";
-import { Table } from "@/components/three/scenes";
+import Scene from "@/components/three/Scene";
 import type { Block, BlockOf, Content } from "@/lib/content";
 
 const container = "mx-auto w-full max-w-7xl px-5 sm:px-8";
@@ -18,7 +17,6 @@ const textLink =
 const chip = "rounded-full border border-line bg-snow px-4 py-1.5 text-[15px] text-ink2";
 
 function Photo({ src, alt, className }: { src: string; alt: string; className: string }) {
-  // eslint-disable-next-line @next/next/no-img-element
   return <img src={src} alt={alt} loading="lazy" className={`object-cover ${className}`} />;
 }
 
@@ -58,20 +56,21 @@ export function Chapter({ wash, block, children }: { wash: boolean; block: Block
   );
 }
 
-type Extras = { cv?: { file: string; label: string }; profile?: { text: string; link: string } };
+type Extras = { name?: string; cv?: { file: string; label: string }; profile?: { text: string; link: string } };
 
-function About({ b, cv, profile }: { b: BlockOf<"about"> } & Extras) {
+function About({ b, name, cv, profile }: { b: BlockOf<"about"> } & Extras) {
   return (
     <>
       <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">
         <div className="relative aspect-square overflow-hidden rounded-3xl border-[6px] border-brand bg-snow lg:col-span-5 lg:aspect-auto lg:min-h-[32rem]">
-          <Image
-            src={b.image || "/portrait.jpg"}
-            alt="Portrait"
-            fill
-            unoptimized={!!b.image}
-            sizes="(min-width: 1024px) 40vw, 100vw"
-            className="object-cover"
+          <img
+            src={b.image || "/portrait-828.webp"}
+            srcSet={b.image ? undefined : "/portrait-480.webp 480w, /portrait-828.webp 828w, /portrait-1365.webp 1365w"}
+            sizes="(min-width: 1280px) 30rem, (min-width: 1024px) 40vw, 100vw"
+            alt={name ? `Portrait of ${name}` : "Portrait"}
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 size-full object-cover"
           />
         </div>
         <div className="lg:col-span-7 lg:self-center">
@@ -176,7 +175,7 @@ function Feature({ b }: { b: BlockOf<"feature"> }) {
         )}
       </div>
       <div className="relative h-[20rem] sm:h-[32rem] lg:col-span-7 lg:-mt-10 lg:h-[36rem]">
-        {b.image ? <Photo src={b.image} alt={b.title} className="absolute inset-0 size-full rounded-3xl" /> : <Table />}
+        {b.image ? <Photo src={b.image} alt={b.title} className="absolute inset-0 size-full rounded-3xl" /> : <Scene id="Table" />}
       </div>
     </div>
   );
@@ -413,7 +412,7 @@ export default function HomeBlocks({ content }: { content: Content }) {
     .filter((b) => b.type !== "contact") // the footer shows it, on every page
     .map((b, i) => (
       <Chapter key={b.id} wash={i % 2 === 1} block={b}>
-        {inner(b, { cv: { file: site.file, label: site.cvButton }, profile })}
+        {inner(b, { name: site.name, cv: { file: site.file, label: site.cvButton }, profile })}
       </Chapter>
     ));
 }

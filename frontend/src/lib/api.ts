@@ -1,4 +1,4 @@
-// Relative on purpose: requests go to this site, which forwards /api/* to the backend (see next.config.ts).
+// Relative on purpose: requests go to this site, which forwards /api/* to the backend (see astro.config.ts).
 export const API = "";
 
 export class ApiError extends Error {

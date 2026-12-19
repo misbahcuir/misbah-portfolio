@@ -1,5 +1,3 @@
-"use client";
-
 import { ArrowRight, ChevronRight } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { Entry } from "@/data/cv";

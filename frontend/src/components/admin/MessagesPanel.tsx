@@ -1,5 +1,3 @@
-"use client";
-
 import { ChevronDown, MailOpen, Reply, Trash2 } from "lucide-react";
 import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import { api } from "@/lib/api";

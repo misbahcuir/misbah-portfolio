@@ -1,0 +1,79 @@
+---
+// What every page shares: the head, the fonts and the colours chosen in the dashboard.
+import { Font } from "astro:assets";
+import "@/styles/globals.css";
+import type { Head } from "@/lib/seo";
+import { themeCss, themeHref, type Theme } from "@/lib/theme";
+
+interface Props {
+  theme: Theme;
+  title: string;
+  /** Left out on pages that search engines should skip. */
+  head?: Head;
+  siteName?: string;
+  viewport?: string;
+}
+const { theme, title, head, siteName, viewport = "width=device-width, initial-scale=1" } = Astro.props;
+const fontsHref = themeHref(theme);
+const at = (path: string) => new URL(path, Astro.site).href;
+const url = head && at(head.path);
+const card = at("/og.jpg");
+---
+
+<!doctype html>
+<html lang="en" class="h-full antialiased">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content={viewport} />
+    <title>{title}</title>
+    {
+      head ? (
+        <>
+          <meta name="description" content={head.description} />
+          <link rel="canonical" href={url} />
+          <meta name="author" content={siteName} />
+          <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1" />
+          <meta property="og:type" content={head.path === "/" ? "profile" : "website"} />
+          <meta property="og:site_name" content={siteName} />
+          <meta property="og:locale" content="en_US" />
+          <meta property="og:title" content={title} />
+          <meta property="og:description" content={head.description} />
+          <meta property="og:url" content={url} />
+          <meta property="og:image" content={card} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:image:alt" content={title} />
+          <meta name="twitter:card" content="summary_large_image" />
+          <meta name="twitter:title" content={title} />
+          <meta name="twitter:description" content={head.description} />
+          <meta name="twitter:image" content={card} />
+          <script is:inline type="application/ld+json" set:html={JSON.stringify({ "@context": "https://schema.org", "@graph": head.data }).replace(/</g, "\\u003c")} />
+        </>
+      ) : (
+        <meta name="robots" content="noindex, nofollow" />
+      )
+    }
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    {/* Light only: tells browsers not to apply their own dark theme or forced dark mode. */}
+    <meta name="color-scheme" content="only light" />
+    <meta name="theme-color" content="#ffffff" />
+    <Font cssVariable="--font-google-sans" preload />
+    <Font cssVariable="--font-code" preload />
+    {
+      fontsHref && (
+        <>
+          <link rel="preconnect" href="https://fonts.googleapis.com" />
+          <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous" />
+          <link rel="stylesheet" href={fontsHref} />
+        </>
+      )
+    }
+    <style is:inline set:html={themeCss(theme)} />
+  </head>
+  <body class="flex min-h-full flex-col">
+    <slot />
+  </body>
+</html>

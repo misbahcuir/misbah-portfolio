@@ -1,0 +1,16 @@
+---
+import ContactView from "@/components/pages/ContactView";
+import Site from "@/layouts/Site.astro";
+import { loadSite } from "@/lib/load";
+import { headOf } from "@/lib/seo";
+
+const data = await loadSite(Astro.response);
+---
+
+<Site data={data} head={headOf("contact", data.content, Astro.site!.origin)} footer={false}>
+  <ContactView content={data.content} />
+</Site>
+
+<script>
+  import "@/scripts/contact";
+</script>

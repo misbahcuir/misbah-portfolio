@@ -1,0 +1,13 @@
+---
+import Dashboard from "@/components/admin/Dashboard";
+import Base from "@/layouts/Base.astro";
+import { loadSite } from "@/lib/load";
+
+const { theme } = await loadSite(Astro.response);
+---
+
+{/* viewport-fit lets the phone tab bar sit above the home indicator. */}
+<Base theme={theme} title="Dashboard" viewport="width=device-width, initial-scale=1, viewport-fit=cover">
+  {/* The dashboard keeps the plain text face for its titles. */}
+  <div class="dash contents"><Dashboard client:only="react" /></div>
+</Base>

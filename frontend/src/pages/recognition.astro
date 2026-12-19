@@ -1,0 +1,12 @@
+---
+import EntryPage, { sectionsOf } from "@/components/pages/EntryPage";
+import Site from "@/layouts/Site.astro";
+import { loadSite } from "@/lib/load";
+import { headOf } from "@/lib/seo";
+
+const data = await loadSite(Astro.response, sectionsOf("recognition"));
+---
+
+<Site data={data} head={headOf("recognition", data.content, Astro.site!.origin)}>
+  <EntryPage page="recognition" content={data.content} entries={data.entries} />
+</Site>

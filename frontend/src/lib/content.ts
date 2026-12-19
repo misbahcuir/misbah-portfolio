@@ -363,9 +363,9 @@ export const DEFAULT_CONTENT: Content = {
     phone: contact.phone,
     links: contact.links,
     file: "/RESUME_MISBAH.pdf",
-    seoTitle: "Misbah Uddin, International Relations researcher",
+    seoTitle: "Misbah — International Relations Graduate & AI Researcher",
     seoText:
-      "International Relations researcher at the University of Chittagong, working on global AI governance, AI policy and the geopolitics of artificial intelligence.",
+      "Misbah Uddin is an International Relations graduate of the University of Chittagong and an AI researcher working on global AI governance and AI policy.",
     shortName: "Misbah",
     homeLabel: "Home",
     menuLabel: "Menu",

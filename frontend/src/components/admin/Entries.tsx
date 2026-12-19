@@ -1,5 +1,3 @@
-"use client";
-
 import { ArrowDown, ArrowUp, ExternalLink, ImagePlus, Plus, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import type { Entry } from "@/data/cv";
@@ -133,7 +131,6 @@ export default function Entries({ section }: { section: Section }) {
                 className="flex min-h-20 min-w-0 flex-1 cursor-pointer items-center gap-4 py-3 pl-4 text-left transition-colors hover:bg-wash focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand sm:pl-5"
               >
                 {e.image_url && (
-                  // eslint-disable-next-line @next/next/no-img-element
                   <img src={e.image_url} alt="" className="size-14 shrink-0 rounded-xl object-cover" />
                 )}
                 <span className="min-w-0 flex-1">
@@ -356,7 +353,6 @@ function EntryEditor({
         <div>
           <p className={labelText}>Photo</p>
           {shownPhoto && (
-            // eslint-disable-next-line @next/next/no-img-element
             <img src={shownPhoto} alt="Photo for this entry" className="mb-3 aspect-[4/3] w-full rounded-xl object-cover" />
           )}
           <div className="flex flex-wrap gap-2">

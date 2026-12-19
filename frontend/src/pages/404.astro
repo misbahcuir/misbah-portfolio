@@ -1,0 +1,11 @@
+---
+import NotFound from "@/components/pages/NotFound";
+import Site from "@/layouts/Site.astro";
+import { loadSite } from "@/lib/load";
+
+const data = await loadSite({}); // always a 404, even when the backend is away
+---
+
+<Site data={data} title={`${data.content.site.missingTitle} — ${data.content.site.name}`}>
+  <NotFound site={data.content.site} />
+</Site>

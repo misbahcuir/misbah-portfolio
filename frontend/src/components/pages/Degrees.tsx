@@ -1,5 +1,5 @@
 import { RichLine } from "@/components/Rich";
-import { Tilt3D } from "@/components/home/Scroll3D";
+import { Tilt3D } from "@/components/home/Tilt3D";
 import type { Entry } from "@/data/cv";
 import type { Words } from "@/lib/content";
 import { readDegree } from "@/lib/degree";

@@ -1,5 +1,3 @@
-"use client";
-
 import { ArrowDown, ArrowUp, ChevronDown, FileText, ImagePlus, Plus, Trash2, Upload, X } from "lucide-react";
 import { useState, type FormEvent, type KeyboardEvent } from "react";
 import { upload } from "@/lib/api";
@@ -367,7 +365,6 @@ function Items({
               >
                 <ChevronDown className={`size-5 shrink-0 text-muted2 transition-transform ${isOpen ? "rotate-180" : ""}`} aria-hidden />
                 {typeof row[imageKey] === "string" && row[imageKey] && (
-                  // eslint-disable-next-line @next/next/no-img-element
                   <img src={row[imageKey]} alt="" className="size-10 shrink-0 rounded-lg object-cover" />
                 )}
                 <span className="line-clamp-2 min-w-0 font-medium leading-snug">{name}</span>
@@ -453,7 +450,6 @@ function UploadField({
   return (
     <div className="space-y-3">
       {value && !pdf && (
-        // eslint-disable-next-line @next/next/no-img-element
         <img src={value} alt={name} className="max-h-72 w-full rounded-xl bg-brand-soft object-contain" />
       )}
       {value && pdf && (

@@ -1,7 +1,7 @@
 import ScrollHint from "@/components/ScrollHint";
 import Rich from "@/components/Rich";
 import SmartLink from "@/components/SmartLink";
-import { Chess } from "@/components/three/scenes";
+import Scene from "@/components/three/Scene";
 import type { Hero } from "@/lib/content";
 
 /** The first screen: one large question beside a chessboard, using the full width of the page. */
@@ -35,7 +35,7 @@ export default function HeroStage({ hero, scrollLabel }: { hero: Hero; scrollLab
         </div>
       </div>
       <div className="relative -mx-[5%] [--pause-x:calc(5vw+1.25rem)] lg:[--pause-x:2rem] min-h-[22rem] flex-1 lg:absolute lg:inset-x-auto lg:inset-y-0 lg:right-0 lg:mx-0 lg:w-[54%] lg:pt-16">
-        <Chess />
+        <Scene id="Chess" />
       </div>
       <ScrollHint label={scrollLabel} dark />
     </section>

@@ -1,5 +1,4 @@
 import { ArrowRight } from "lucide-react";
-import Link from "next/link";
 import { Chapter, inner } from "@/components/home/HomeBlocks";
 import { navItems, type Block, type Content } from "@/lib/content";
 
@@ -26,7 +25,7 @@ export function NextPage({ content, href }: { content: Content; href: string }) 
   const next = i < 0 ? undefined : all[i + 1];
   if (!next) return null;
   return (
-    <Link
+    <a
       href={next.href}
       className="group block bg-brand text-white transition-colors duration-200 hover:bg-brand-deep focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white"
     >
@@ -37,6 +36,6 @@ export function NextPage({ content, href }: { content: Content; href: string }) 
         </span>
         <ArrowRight className="size-9 shrink-0 transition-transform duration-200 group-hover:translate-x-2 motion-reduce:transition-none sm:size-20" strokeWidth={1.5} aria-hidden />
       </span>
-    </Link>
+    </a>
   );
 }

@@ -1,5 +1,3 @@
-"use client";
-
 import type { Section } from "@/lib/entries";
 import Entries, { ENTRY_KINDS } from "./Entries";
 import { Tabs } from "./ui";

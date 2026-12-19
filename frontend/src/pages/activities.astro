@@ -1,0 +1,12 @@
+---
+import EntryPage, { sectionsOf } from "@/components/pages/EntryPage";
+import Site from "@/layouts/Site.astro";
+import { loadSite } from "@/lib/load";
+import { headOf } from "@/lib/seo";
+
+const data = await loadSite(Astro.response, sectionsOf("activities"));
+---
+
+<Site data={data} head={headOf("activities", data.content, Astro.site!.origin)}>
+  <EntryPage page="activities" content={data.content} entries={data.entries} />
+</Site>

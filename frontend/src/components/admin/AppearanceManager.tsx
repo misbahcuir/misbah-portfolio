@@ -1,5 +1,3 @@
-"use client";
-
 import { ChevronDown, Trash2, Upload } from "lucide-react";
 import { useCallback, useEffect, useState, type ChangeEvent, type CSSProperties } from "react";
 import { api, upload } from "@/lib/api";

@@ -1,8 +1,4 @@
-"use client";
-
 import { ArrowRight, Download, Mail, MapPin, Phone } from "lucide-react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import ProfileButton from "@/components/ProfileButton";
 import ProfileIcon from "@/components/ProfileIcon";
@@ -15,11 +11,8 @@ const link = `${row} transition-colors hover:text-brand focus-visible:outline-2 
 const icon = "size-5 shrink-0 text-brand";
 const button = "btn-step inline-flex min-h-14 items-center gap-2 rounded-full px-6 font-medium max-sm:justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand";
 
-/** The end of every page: an invitation with its buttons on the left, the contact details on the right. */
+/** The end of every page but Contact, which is all of this already: an invitation with its buttons on the left, the contact details on the right. */
 export default function Footer({ site, touch }: { site: Site; touch?: BlockOf<"contact"> }) {
-  const path = usePathname();
-  if (path.startsWith("/admin") || path === "/contact") return null; // the contact page is all of this already
-
   const [first, ...others] = site.links.filter((l) => l.label && l.link);
   const details: ReactNode[] = [
     site.location && (
@@ -60,10 +53,10 @@ export default function Footer({ site, touch }: { site: Site; touch?: BlockOf<"c
           )}
           <div className={`flex flex-wrap gap-3 max-sm:flex-col ${touch ? "mt-8" : ""}`}>
             {touch?.linkLabel && (
-              <Link href="/contact" className={`${button} bg-brand text-white hover:bg-brand-deep`}>
+              <a href="/contact" className={`${button} bg-brand text-white hover:bg-brand-deep`}>
                 {touch.linkLabel}
                 <ArrowRight className="arrow-nudge size-4" aria-hidden />
-              </Link>
+              </a>
             )}
             {first && <ProfileButton text={`${site.connectLabel} ${first.label}`.trim()} link={first.link} className="max-sm:justify-center" />}
             {site.file && site.cvButton && (

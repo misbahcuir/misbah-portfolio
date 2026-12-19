@@ -1,5 +1,3 @@
-"use client";
-
 import { Bold, Italic, List } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { groupLines, readRich, writeRich, type Line } from "@/lib/rich";

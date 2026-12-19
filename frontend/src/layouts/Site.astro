@@ -1,0 +1,33 @@
+---
+// The public pages: the menu, the page, and the footer. Nothing here needs React in the browser.
+import Footer from "@/components/Footer";
+import Navbar from "@/components/nav/Navbar";
+import { navItems, type BlockOf } from "@/lib/content";
+import type { SiteData } from "@/lib/load";
+import type { Head } from "@/lib/seo";
+import Base from "./Base.astro";
+
+interface Props {
+  data: SiteData;
+  head?: Head;
+  title?: string;
+  footer?: boolean;
+}
+const { data, head, title, footer = true } = Astro.props;
+const { content, theme } = data;
+const { pages, contact } = navItems(content);
+const touch = content.home.sections.find((b): b is BlockOf<"contact"> => b.type === "contact" && !b.hidden);
+const pathname = Astro.url.pathname.replace(/(.)\/$/, "$1");
+---
+
+<Base theme={theme} title={title ?? head?.title ?? content.site.name} head={head} siteName={content.site.name}>
+  <Navbar words={content.site} pages={pages} contact={contact} pathname={pathname} />
+  <div class="flex-1"><slot /></div>
+  {footer && <Footer site={content.site} touch={touch} />}
+</Base>
+
+<script>
+  import "@/scripts/menu";
+  import "@/scripts/motion";
+  import "@/scripts/scenes";
+</script>

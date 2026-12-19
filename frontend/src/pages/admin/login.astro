@@ -1,0 +1,15 @@
+---
+import LoginForm from "@/components/admin/LoginForm";
+import Base from "@/layouts/Base.astro";
+import { loadSite } from "@/lib/load";
+
+const { theme } = await loadSite(Astro.response);
+---
+
+<Base theme={theme} title="Sign in, dashboard">
+  <div class="dash contents">
+    <main class="grid min-h-dvh place-items-center bg-[linear-gradient(180deg,var(--site-white),var(--brand-soft))] px-5 py-10">
+      <LoginForm client:load />
+    </main>
+  </div>
+</Base>

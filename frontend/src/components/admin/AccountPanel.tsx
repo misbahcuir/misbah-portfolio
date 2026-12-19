@@ -1,5 +1,3 @@
-"use client";
-
 import { useState, type FormEvent } from "react";
 import { LogOut } from "lucide-react";
 import { api } from "@/lib/api";

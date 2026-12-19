@@ -1,0 +1,17 @@
+---
+import HeroStage from "@/components/home/HeroStage";
+import HomeBlocks from "@/components/home/HomeBlocks";
+import Site from "@/layouts/Site.astro";
+import { loadSite } from "@/lib/load";
+import { headOf } from "@/lib/seo";
+
+const data = await loadSite(Astro.response);
+const { content } = data;
+---
+
+<Site data={data} head={headOf("home", content, Astro.site!.origin)}>
+  <main>
+    <HeroStage hero={content.home.hero} scrollLabel={content.site.scrollLabel} />
+    <HomeBlocks content={content} />
+  </main>
+</Site>

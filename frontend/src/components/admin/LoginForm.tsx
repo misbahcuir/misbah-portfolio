@@ -1,14 +1,9 @@
-"use client";
-
 import { ArrowLeft } from "lucide-react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
 import { Button, ErrorNote, PasswordInput, errorText, field, labelText } from "./ui";
 
 export default function LoginForm() {
-  const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -22,7 +17,7 @@ export default function LoginForm() {
         method: "POST",
         body: JSON.stringify({ username: d.get("username"), password: d.get("password"), remember: d.get("remember") === "on" }),
       });
-      router.replace("/admin");
+      window.location.replace("/admin");
     } catch (err) {
       setError(errorText(err, "Sign-in failed"));
       setBusy(false);
@@ -67,13 +62,13 @@ export default function LoginForm() {
           Sign in
         </Button>
       </form>
-      <Link
+      <a
         href="/"
         className="mx-auto mt-5 flex min-h-11 w-fit items-center gap-2 text-[15px] text-text2 hover:text-brand-deep focus-visible:outline-2 focus-visible:outline-brand"
       >
         <ArrowLeft className="size-4" aria-hidden />
         Back to the website
-      </Link>
+      </a>
     </div>
   );
 }
