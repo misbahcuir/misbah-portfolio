@@ -203,7 +203,7 @@ function PageEditor({ tab, content, save }: { tab: DocKey; content: Content; sav
             {tab === "home" ? (
               <Row
                 title="Top of the page"
-                about="Your name, portrait, topics and the CV button"
+                about="The headline, the sentence under it and the buttons"
                 onClick={() =>
                   setSheet({
                     kind: "fields",

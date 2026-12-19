@@ -118,13 +118,13 @@ export const BLOCKS: Record<BlockType, { name: string; about: string; homeOnly?:
   },
   about: {
     name: "About",
-    about: "Paragraphs beside a short list of facts",
+    about: "Your portrait beside a short text, a few facts and your CV",
     homeOnly: true,
     fields: [
       label,
       { key: "body", label: "Paragraphs", kind: "list", long: true, add: "Add paragraph" },
       facts,
-      image,
+      { ...image, label: "Your portrait", hint: "A cut-out with a transparent background looks best. Without one, your original portrait shows." },
     ],
   },
   feature: {
@@ -215,7 +215,7 @@ export type Site = {
   seoText: string;
 };
 export type Fact = { term: string; value: string; detail: string };
-export type Hero = { name: string; line: string; linkLabel: string; link: string; cvLabel: string; facts: Fact[]; image: string };
+export type Hero = { title: string; line: string; buttons: Link[] };
 export type Home = { hero: Hero; sections: Block[] };
 export type Page = { label: string; title: string; intro: string; inMenu: boolean; sections: Block[] };
 export type ContactPage = Page & { formTitle: string; formText: string };
@@ -224,13 +224,15 @@ export type Content = { site: Site; home: Home; contact: ContactPage } & Record<
 export type DocKey = keyof Content;
 
 export const HERO_FIELDS: Field[] = [
-  { key: "name", label: "Large name", kind: "text", required: true, max: 40 },
-  { key: "line", label: "Sentence under your name", kind: "long" },
-  { ...facts, label: "Where you are now", hint: "Shown in a row under your portrait. Two to four fit best." },
-  { ...linkLabel, label: "Main button text" },
-  { ...link, label: "Where the main button goes" },
-  { key: "cvLabel", label: "CV button text", kind: "text", max: 40, hint: "Leave empty to hide the button. The PDF itself is under Site details." },
-  { ...image, label: "Your portrait", hint: "A cut-out with a transparent background looks best. Without one, your original portrait shows." },
+  { key: "title", label: "Headline", kind: "text", required: true, max: 120 },
+  { key: "line", label: "Sentence under it", kind: "long" },
+  {
+    key: "buttons",
+    label: "Buttons",
+    kind: "items",
+    add: "Add button",
+    fields: [{ key: "label", label: "Button text", kind: "text", required: true, max: 40 }, { ...link, hint: "#about goes to the About section below." }],
+  },
 ];
 
 export const PAGE_FIELDS: Field[] = [
@@ -292,33 +294,27 @@ export const DEFAULT_CONTENT: Content = {
   },
   home: {
     hero: {
-      name: "Misbah Uddin",
-      line: "I research how artificial intelligence is governed across borders, and what that means for countries like Bangladesh.",
-      linkLabel: "See my research",
-      link: "/publications",
-      cvLabel: "Download CV",
-      facts: [
-        { term: "Position", value: "Research Assistant", detail: "Hong Kong Research Center for Asian Studies, Bangladesh Center" },
-        { term: "Research", value: "AI governance and tech policy", detail: "Geopolitics of AI, critical minerals" },
-        { term: "Founder", value: "Initiative for Global AI Cooperation", detail: "" },
-        { term: "Studying", value: "M.S.S. in International Relations", detail: "University of Chittagong" },
+      title: "How can the world govern artificial intelligence?",
+      line: "I'm Misbah Uddin. I research global AI governance, and I founded the Initiative for Global AI Cooperation.",
+      buttons: [
+        { label: "Contact", link: "/contact" },
+        { label: "About me", link: "#about" },
       ],
-      image: "",
     },
     sections: [
       {
         id: "about",
         type: "about",
-        hidden: true,
-        label: "About",
+        hidden: false,
+        label: "About me",
         body: [
-          "I am a postgraduate student in International Relations at the University of Chittagong and a Research Assistant at the Hong Kong Research Center for Asian Studies, Bangladesh Center.",
-          "My work sits where technology meets world politics: how states write rules for AI, compete over chips, data and compute, and what that race means for countries like Bangladesh.",
+          "I am a postgraduate student in International Relations at the University of Chittagong. I want to understand how states can agree on rules for AI, and what those rules mean for countries like Bangladesh.",
         ],
         facts: [
-          { term: "Studying", value: "M.S.S. in International Relations", detail: "University of Chittagong, since April 2026" },
-          { term: "Position", value: "Research Assistant", detail: "HKRCAS Bangladesh Center, since June 2026" },
-          { term: "Interests", value: "Tech policy, AI governance", detail: "Geopolitics of AI, critical minerals" },
+          { term: "Position", value: "Research Assistant", detail: "Hong Kong Research Center for Asian Studies, Bangladesh Center" },
+          { term: "Founder", value: "Initiative for Global AI Cooperation", detail: "" },
+          { term: "Research", value: "Global AI governance", detail: "Geopolitics of AI, critical minerals" },
+          { term: "Studying", value: "M.S.S. in International Relations", detail: "University of Chittagong" },
         ],
         image: "",
       },
@@ -326,8 +322,8 @@ export const DEFAULT_CONTENT: Content = {
         id: "current",
         type: "feature",
         hidden: false,
-        label: "What I work on",
-        title: "The geopolitics of artificial intelligence",
+        label: "My research",
+        title: "Global AI governance",
         status: "Research in progress",
         summary:
           "How AI is governed across borders, which states set the rules, and what the race for chips, data and compute means for smaller states such as Bangladesh.",
@@ -360,7 +356,7 @@ export const DEFAULT_CONTENT: Content = {
         id: "initiative",
         type: "highlight",
         hidden: false,
-        label: "Founder",
+        label: "My initiative",
         title: "Initiative for Global AI Cooperation",
         event: "",
         when: "",
@@ -370,7 +366,7 @@ export const DEFAULT_CONTENT: Content = {
         linkLabel: "",
         link: "",
       },
-      { id: "skills", type: "groups", hidden: false, label: "Expertise and skills", groups: skillGroups },
+      { id: "skills", type: "groups", hidden: false, label: "My skills", groups: skillGroups },
       {
         id: "leadership",
         type: "highlight",
@@ -393,7 +389,7 @@ export const DEFAULT_CONTENT: Content = {
         id: "contact",
         type: "contact",
         hidden: false,
-        label: "Let's talk",
+        label: "Get in touch",
         line: "For research collaboration, conferences or tech policy conversations.",
         linkLabel: "Write a message",
       },

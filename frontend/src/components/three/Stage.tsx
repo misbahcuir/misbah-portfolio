@@ -12,6 +12,8 @@ export type Ctx = {
   color: Palette;
   /** Pins a text label to a point in the scene. */
   label: (text: string, at: THREE.Object3D) => void;
+  /** Where the mouse is over the page, -1 to 1 each way, softened. Stays at 0 on touch screens. */
+  pointer: THREE.Vector2;
 };
 export type Built = {
   /** Width and height the camera must keep in view, in scene units. */
@@ -93,9 +95,16 @@ export default function Stage({ build, name, dark = false }: { build: Build; nam
     scene.add(sun);
 
     const labels: { node: HTMLElement; at: THREE.Object3D; lift: number; x: number; y: number }[] = [];
+    const pointer = new THREE.Vector2();
+    const aim = new THREE.Vector2();
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType === "mouse" && !reduce) aim.set((e.clientX / window.innerWidth) * 2 - 1, 1 - (e.clientY / window.innerHeight) * 2);
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
     const built = build({
       scene,
       color,
+      pointer,
       label: (text, at) => {
         const node = document.createElement("span");
         node.textContent = text;
@@ -166,6 +175,7 @@ export default function Stage({ build, name, dark = false }: { build: Build; nam
     const loop = (now: number) => {
       if (!pausedRef.current && !reduce) time += Math.min(0.05, Math.max(0, (now - last) / 1000));
       last = now;
+      pointer.lerp(aim, 0.06);
       draw();
       raf = requestAnimationFrame(loop);
     };
@@ -182,6 +192,7 @@ export default function Stage({ build, name, dark = false }: { build: Build; nam
 
     return () => {
       cancelAnimationFrame(raf);
+      window.removeEventListener("pointermove", onMove);
       io.disconnect();
       ro.disconnect();
       controls.dispose();

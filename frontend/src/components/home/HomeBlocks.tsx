@@ -1,4 +1,5 @@
-import { ArrowRight, ArrowUpRight, FileText, Mail } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Download, FileText, Mail } from "lucide-react";
+import Image from "next/image";
 import type { ReactNode } from "react";
 import { Tilt3D } from "@/components/home/Scroll3D";
 import Seats from "@/components/home/Seats";
@@ -24,65 +25,79 @@ export function Chapter({ wash, block, children }: { wash: boolean; block: Block
   return (
     <section
       id={block.id}
-      className={`scroll-mt-20 overflow-hidden py-16 sm:py-24 ${wash ? "bg-wash" : "bg-snow"}`}
+      className={`scroll-mt-18 overflow-hidden py-16 sm:py-24 ${wash ? "bg-wash" : "bg-snow"}`}
       aria-labelledby={`${block.id}-label`}
     >
       <div className={container}>
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          {titled ? (
-            <p id={`${block.id}-label`} className="font-medium text-brand">
-              {block.label}
-            </p>
-          ) : (
-            <h2 id={`${block.id}-label`} className={h2}>
-              {block.label}
-            </h2>
-          )}
-          {more && (
-            <SmartLink href={more.link} className={textLink}>
-              {more.linkLabel}
-              <ArrowRight className="arrow-nudge size-4" aria-hidden />
-            </SmartLink>
-          )}
-        </div>
-        <div className={titled ? "mt-3" : "mt-8 sm:mt-10"}>{children}</div>
+        {block.type !== "about" && (
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            {titled ? (
+              <p id={`${block.id}-label`} className="font-medium text-brand">
+                {block.label}
+              </p>
+            ) : (
+              <h2 id={`${block.id}-label`} className={h2}>
+                {block.label}
+              </h2>
+            )}
+            {more && (
+              <SmartLink href={more.link} className={textLink}>
+                {more.linkLabel}
+                <ArrowRight className="arrow-nudge size-4" aria-hidden />
+              </SmartLink>
+            )}
+          </div>
+        )}
+        <div className={titled ? "mt-3" : block.type === "about" ? "" : "mt-8 sm:mt-10"}>{children}</div>
       </div>
     </section>
   );
 }
 
-function About({ b }: { b: BlockOf<"about"> }) {
-  const side = b.facts.length > 0 || b.image;
+function About({ b, cv }: { b: BlockOf<"about">; cv?: { file: string; label: string } }) {
   return (
-    <Tilt3D>
-      <div className="grid gap-10 lg:grid-cols-12 lg:gap-14">
-        <div className={`space-y-5 text-xl leading-relaxed text-ink2 sm:text-2xl ${side ? "lg:col-span-7" : "max-w-4xl lg:col-span-12"}`}>
+    <div className="grid gap-10 lg:grid-cols-12 lg:gap-16">
+      <div className="relative isolate aspect-square overflow-hidden rounded-3xl bg-[linear-gradient(180deg,var(--brand-deep),var(--brand)_45%,color-mix(in_oklab,var(--brand)_45%,white))] lg:col-span-5 lg:aspect-auto lg:min-h-[32rem]">
+        <Seats className="absolute left-1/2 top-[48%] -z-10 size-[165%] -translate-x-1/2 -translate-y-1/2 text-white lg:size-[58rem]" />
+        <Image
+          src={b.image || "/profile-hero.png"}
+          alt="Portrait"
+          fill
+          unoptimized={!!b.image}
+          sizes="(min-width: 1024px) 40vw, 100vw"
+          className={b.image ? "object-cover" : "object-contain object-bottom pt-8"}
+        />
+      </div>
+      <div className="lg:col-span-7 lg:self-center">
+        <h2 id={`${b.id}-label`} className={h2}>
+          {b.label}
+        </h2>
+        <div className="mt-6 space-y-4 text-xl leading-relaxed text-text2">
           {b.body.map((p, i) => (
-            <p key={i} className={i ? "text-text2" : ""}>
-              {p}
-            </p>
+            <p key={i}>{p}</p>
           ))}
         </div>
-        {side && (
-          <div className="space-y-8 lg:col-span-5">
-            {b.image && <Photo src={b.image} alt={b.label} className="aspect-[4/3] w-full rounded-3xl" />}
-            {b.facts.length > 0 && (
-              <dl className="divide-y divide-line border-y border-line">
-                {b.facts.map((f, i) => (
-                  <div key={i} className="grid grid-cols-[6.5rem_1fr] gap-4 py-5">
-                    <dt className="break-words pt-0.5 text-sm text-muted2">{f.term}</dt>
-                    <dd>
-                      <p className="font-medium text-ink2">{f.value}</p>
-                      {f.detail && <p className="mt-0.5 text-sm text-text2">{f.detail}</p>}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            )}
-          </div>
+        {b.facts.length > 0 && (
+          <dl className="mt-8 grid gap-x-10 sm:grid-cols-2">
+            {b.facts.map((f, i) => (
+              <div key={i} className="border-t border-line py-5">
+                <dt className="text-[15px] font-medium text-brand">{f.term}</dt>
+                <dd className="mt-1">
+                  <p className="text-balance text-lg font-bold leading-snug text-ink2">{f.value}</p>
+                  {f.detail && <p className="mt-0.5 text-[15px] leading-snug text-text2">{f.detail}</p>}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {cv?.file && (
+          <a href={cv.file} className={`${textLink} mt-3`}>
+            <Download className="size-4" aria-hidden />
+            {cv.label}
+          </a>
         )}
       </div>
-    </Tilt3D>
+    </div>
   );
 }
 
@@ -290,7 +305,7 @@ function Text({ b }: { b: BlockOf<"text"> }) {
 
 function Contact({ b, wash, content }: { b: BlockOf<"contact">; wash: boolean; content: Content }) {
   return (
-    <section id={b.id} className={`scroll-mt-20 ${wash ? "bg-wash" : "bg-snow"}`} aria-labelledby={`${b.id}-title`}>
+    <section id={b.id} className={`scroll-mt-18 ${wash ? "bg-wash" : "bg-snow"}`} aria-labelledby={`${b.id}-title`}>
       <div className={`${container} grid items-end gap-10 py-16 sm:py-24 lg:grid-cols-12`}>
         <div className="lg:col-span-7">
           <h2 id={`${b.id}-title`} className="text-balance break-words text-[clamp(3rem,8vw,7rem)] font-bold leading-none tracking-[-0.045em] text-ink2">
@@ -328,10 +343,10 @@ function Contact({ b, wash, content }: { b: BlockOf<"contact">; wash: boolean; c
 }
 
 /** What a section shows inside its frame. */
-export function inner(b: Exclude<Block, { type: "contact" }>) {
+export function inner(b: Exclude<Block, { type: "contact" }>, cv?: { file: string; label: string }) {
   switch (b.type) {
     case "about":
-      return <About b={b} />;
+      return <About b={b} cv={cv} />;
     case "feature":
       return <Feature b={b} />;
     case "papers":
@@ -365,10 +380,10 @@ export default function HomeBlocks({ content }: { content: Content }) {
     .filter((b) => !b.hidden)
     .map((b, i) =>
       b.type === "contact" ? (
-        <Contact key={b.id} b={b} wash={i % 2 === 0} content={content} />
+        <Contact key={b.id} b={b} wash={i % 2 === 1} content={content} />
       ) : (
-        <Chapter key={b.id} wash={i % 2 === 0} block={b}>
-          {inner(b)}
+        <Chapter key={b.id} wash={i % 2 === 1} block={b}>
+          {inner(b, { file: content.site.file, label: "Download CV" })}
         </Chapter>
       ),
     );

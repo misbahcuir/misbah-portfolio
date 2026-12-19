@@ -6,7 +6,7 @@ export default async function Home() {
   const content = await getContent();
   return (
     <main>
-      <HeroStage hero={content.home.hero} cv={content.site.file} />
+      <HeroStage hero={content.home.hero} />
       <HomeBlocks content={content} />
     </main>
   );
